@@ -23,9 +23,9 @@ suffixed ``_k{n}`` (e.g. ``f1_micro_k1``, ``f1_micro_k2``).
 Prerequisites
 +++++++++++++
 
-Install the package (pulls in ``cellarium-cas``)::
+Clone the repository and install it from source (pulls in ``cellarium-cas``)::
 
-    pip install cellarium-cas-benchmark
+    pip install -e .
 
 Preparing annotate output directories
 ++++++++++++++++++++++++++++++++++++++

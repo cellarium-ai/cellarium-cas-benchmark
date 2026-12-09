@@ -9,7 +9,9 @@ This package depends on `cellarium-cas` (annotate output format, Cell Ontology c
 ## Install
 
 ```bash
-pip install cellarium-cas-benchmark
+git clone https://github.com/cellarium-ai/cellarium-cas-benchmark
+cd cellarium-cas-benchmark
+pip install -e .   # also installs cellarium-cas
 ```
 
 ## Use
