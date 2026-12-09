@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cellarium-cas-benchmark"
+version = "0.1.0"
+description = "Benchmarking of Cellarium CAS and comparator cell-type annotation tools"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+authors = [{ name = "Cellarium CAS", email = "cas-support@broadinstitute.org" }]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: BSD License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "cellarium-cas>=1.10.0",
+    "click>=8.0",
+    "anndata>=0.10",
+    "pandas>=2.1",
+    "scipy",
+    "scikit-learn>=1.5.1",
+    "hiclass>=5.0.2,<6.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=9.0.3"]
+
+[project.scripts]
+cellarium-cas-benchmark = "cellarium.cas_benchmark.cli:benchmark_group"
+
+[project.urls]
+"Homepage" = "https://cellarium.ai"
+"Source Code" = "https://github.com/cellarium-ai/cellarium-cas-benchmark"
+"Bug Tracker" = "https://github.com/cellarium-ai/cellarium-cas-benchmark/issues"
+
+[tool.setuptools.packages.find]
+include = ["cellarium.*"]
+
+[tool.black]
+line-length = 120
+
+[tool.isort]
+profile = "black"
+line_length = 120
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
