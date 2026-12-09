@@ -8,9 +8,9 @@ from typing import Any
 
 import anndata
 import pandas as pd
+from cellarium.cas.postprocessing.cell_ontology.cell_ontology_cache import CellOntologyCache
 
 from cellarium.cas_benchmark.comparators.shared.crosswalk import load_crosswalk_maps
-from cellarium.cas.postprocessing.cell_ontology.cell_ontology_cache import CellOntologyCache
 
 
 def _load_and_align_predictions_df(*, predictions_csv_path: str, obs_names: list[str]) -> pd.DataFrame:
@@ -21,8 +21,7 @@ def _load_and_align_predictions_df(*, predictions_csv_path: str, obs_names: list
     if missing_barcodes:
         sample = sorted(missing_barcodes)[:5]
         raise ValueError(
-            f"{len(missing_barcodes)} barcodes from h5ad not found in predictions CSV "
-            f"(first {len(sample)}): {sample}"
+            f"{len(missing_barcodes)} barcodes from h5ad not found in predictions CSV (first {len(sample)}): {sample}"
         )
     return predictions_df.reindex(obs_names)
 

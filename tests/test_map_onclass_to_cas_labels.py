@@ -8,8 +8,8 @@ import pandas as pd
 import pytest
 from click.testing import CliRunner
 
-from cellarium.cas_benchmark.comparators.onclass.helpers.onclass_to_cas_annotation import onclass_to_cas_annotation
 from cellarium.cas_benchmark.cli import benchmark_group
+from cellarium.cas_benchmark.comparators.onclass.helpers.onclass_to_cas_annotation import onclass_to_cas_annotation
 from tests._fixtures import MOCK_ONTOLOGY_RESOURCE
 
 MODEL_NAME = "onclass_1.3_OnClass_full_fixture_refined_noquota"

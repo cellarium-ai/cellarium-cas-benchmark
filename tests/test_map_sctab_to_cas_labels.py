@@ -10,7 +10,6 @@ import pandas as pd
 import pytest
 
 from cellarium.cas_benchmark.comparators.sctab.helpers.map_sctab_to_cas_labels import map_sctab_to_cas_labels
-
 from tests._fixtures import MOCK_ONTOLOGY_RESOURCE
 
 BARCODES = ["cell1", "cell2", "cell3"]

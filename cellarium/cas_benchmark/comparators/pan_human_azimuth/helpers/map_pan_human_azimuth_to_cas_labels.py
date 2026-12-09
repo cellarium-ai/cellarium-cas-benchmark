@@ -8,9 +8,9 @@ from pathlib import Path
 
 import anndata
 import pandas as pd
+from cellarium.cas.postprocessing.cell_ontology.cell_ontology_cache import CellOntologyCache
 
 from cellarium.cas_benchmark.comparators.shared.crosswalk import load_crosswalk_maps
-from cellarium.cas.postprocessing.cell_ontology.cell_ontology_cache import CellOntologyCache
 
 UNASSIGNED = "Unassigned"  # same literal as run.py; not imported so the mapper stays free of run.py's deps
 # panhumanpy writes this into the refined level columns when it cannot refine a cell's hierarchy.

@@ -233,7 +233,7 @@ def build_ontology_response(
     top_k = _get_top_k(labels_df)
     if top_k == 0:
         raise ValueError(
-            f"No 'cas_cell_type_name_k' columns found in {inferred_labels_path}. " "Run the label-mapping helper first."
+            f"No 'cas_cell_type_name_k' columns found in {inferred_labels_path}. Run the label-mapping helper first."
         )
 
     # --- pre-build ancestor traversal structures ---

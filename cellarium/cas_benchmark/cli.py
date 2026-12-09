@@ -45,8 +45,7 @@ _inferred_label_option = click.option(
     "--inferred-label",
     required=True,
     help=(
-        "Column name in inferred_labels.csv that contains the predicted cell type labels "
-        "(e.g. 'cas_cell_type_name_1')."
+        "Column name in inferred_labels.csv that contains the predicted cell type labels (e.g. 'cas_cell_type_name_1')."
     ),
 )
 

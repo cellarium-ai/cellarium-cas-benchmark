@@ -28,6 +28,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=9.0.3"]
+dev = ["pytest>=9.0.3", "ruff"]
 
 [project.scripts]
 cellarium-cas-benchmark = "cellarium.cas_benchmark.cli:benchmark_group"
@@ -40,12 +41,12 @@ cellarium-cas-benchmark = "cellarium.cas_benchmark.cli:benchmark_group"
 [tool.setuptools.packages.find]
 include = ["cellarium.*"]
 
-[tool.black]
+[tool.ruff]
 line-length = 120
 
-[tool.isort]
-profile = "black"
-line_length = 120
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

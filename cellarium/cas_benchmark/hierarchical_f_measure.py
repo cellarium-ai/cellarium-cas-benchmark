@@ -24,7 +24,6 @@ from collections import defaultdict
 
 import numpy as np
 import scipy.sparse
-
 from cellarium.cas.postprocessing.cell_ontology.cell_ontology_cache import CellOntologyCache
 
 from ._metrics_utils import _safe_div, _safe_f1

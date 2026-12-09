@@ -18,7 +18,6 @@ from pathlib import Path
 import anndata
 import pandas as pd
 import scipy.sparse
-
 from cellarium.cas.cli._io import (
     INFERRED_LABELS_FILENAME,
     load_metadata,
@@ -28,6 +27,7 @@ from cellarium.cas.logging import logger
 from cellarium.cas.postprocessing.cell_ontology.cell_ontology_cache import (
     CellOntologyCache,
 )
+
 from cellarium.cas_benchmark.annotate_dirs import BENCHMARK_REQUIRED_FILES, collect_annotate_output_dirs
 from cellarium.cas_benchmark.confusion_matrix import (
     aggregate_confusion_matrices,
