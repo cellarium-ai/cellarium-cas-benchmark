@@ -1,6 +1,6 @@
-FROM python:3.12-slim
+FROM python:3.11-slim
 
-# CPU-only; celltypist's declared dependencies (numpy, pandas, scikit-learn, scanpy, ...) resolve upstream.
+# CPU-only. scikit-learn 1.2.2 (matches the CellTypist models) has no Python 3.12 wheels and needs numpy<2.
 COPY requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir --only-binary :all: -r /tmp/requirements.txt
 
