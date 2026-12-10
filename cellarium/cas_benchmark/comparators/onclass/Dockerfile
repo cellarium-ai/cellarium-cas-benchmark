@@ -3,14 +3,8 @@ FROM python:3.10-slim
 # Only the packages the inference path imports are pinned; their transitive deps
 # resolve freely. Binary wheels only: fail rather than silently build or switch
 # versions. CPU TensorFlow 1.x-style graph code (tf.compat.v1) runs on 2.15.
-RUN pip install --no-cache-dir --only-binary :all: \
-    "tensorflow-cpu==2.15.1" \
-    "numpy==1.26.4" \
-    "scipy==1.11.4" \
-    "scikit-learn==1.3.2" \
-    "anndata==0.10.8" \
-    "pandas==2.2.3" \
-    "click==8.1.8"
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir --only-binary :all: -r /tmp/requirements.txt
 
 # OnClass 1.3 declares sentence-transformers, scanorama and embedding-training
 # dependencies. The pretrained inference path (OnClassModel, BilinearNN,

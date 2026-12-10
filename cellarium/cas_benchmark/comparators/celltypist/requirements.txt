@@ -1,0 +1,2 @@
+click==8.5.0
+celltypist==1.7.1

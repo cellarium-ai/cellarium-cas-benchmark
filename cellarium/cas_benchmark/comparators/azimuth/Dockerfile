@@ -8,11 +8,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && bash /tmp/miniforge.sh -b -p /opt/py311 \
     && rm /tmp/miniforge.sh \
     && /opt/py311/bin/conda install -y -c conda-forge \
-    python=3.11 \
-    "anndata>=0.11,<0.12" \
-    scipy \
-    pandas \
-    h5py \
+    "python==3.11.15" \
+    "anndata==0.11.4" \
+    "scipy==1.17.1" \
+    "pandas==2.3.3" \
+    "h5py==3.16.0" \
     && /opt/py311/bin/conda clean -afy \
     && echo 'methods::setClass("mMatrix", contains = "VIRTUAL")' >> /usr/local/lib/R/etc/Rprofile.site
 
