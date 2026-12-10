@@ -7,7 +7,7 @@ name = "cellarium-cas-benchmark"
 version = "0.1.0"
 description = "Benchmarking of Cellarium CAS and comparator cell-type annotation tools"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.12"
 license = {file = "LICENSE"}
 authors = [{ name = "Cellarium CAS", email = "cas-support@broadinstitute.org" }]
 classifiers = [
