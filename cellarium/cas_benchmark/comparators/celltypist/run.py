@@ -220,12 +220,44 @@ def _write_outputs(*, output_dir: Path, labels: pd.DataFrame, ranked: pd.DataFra
         json.dump(stats, file, indent=2, default=str)
 
 
+def _load_class_names(path: str) -> dict[str, str]:
+    """Read a parquet table (integer class id index, ``label`` column) into an id-string to name mapping.
+
+    :raises ValueError: If the column is missing or names are empty or duplicated.
+    """
+    table = pd.read_parquet(path)
+    if list(table.columns) != ["label"]:
+        raise ValueError("Class names parquet must have exactly one column, 'label'.")
+    names = table["label"].astype(str)
+    if (names == "").any() or names.duplicated().any():
+        raise ValueError("Class names parquet has empty or duplicate names.")
+    return dict(zip(table.index.astype(str), names))
+
+
+def _decode_classes(
+    *, labels: pd.DataFrame, decision: pd.DataFrame, probability: pd.DataFrame, names: dict[str, str]
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Replace integer class ids with names in upstream labels and matrix columns.
+
+    :raises ValueError: If any class id has no name.
+    """
+    missing = sorted({str(c) for c in decision.columns} - names.keys())
+    if missing:
+        raise ValueError(f"Class names CSV lacks ids: {missing[:10]}")
+    decision = decision.set_axis(decision.columns.astype(str).map(names), axis=1)
+    probability = probability.set_axis(probability.columns.astype(str).map(names), axis=1)
+    labels = labels.copy()
+    labels["predicted_labels"] = labels["predicted_labels"].astype(str).map(names)
+    return labels, decision, probability
+
+
 def run_celltypist(
     *,
     model_path: str,
     input_h5ad: tuple[str, ...],
     output_dir_template: str,
     top_k: int = 4,
+    class_names_path: str | None = None,
 ) -> list[dict[str, object]]:
     """Run raw per-cell CellTypist (``best match``, no majority voting) over one or more H5AD inputs.
 
@@ -235,6 +267,7 @@ def run_celltypist(
     :param input_h5ad: Annotate these raw-count H5AD files.
     :param output_dir_template: Write each result under this fresh directory template containing ``{stem}``.
     :param top_k: Write this many ranked native classes per cell.
+    :param class_names_path: Decode integer model class ids to names using this parquet (id index, ``label`` column).
 
     :raises ValueError: If options, inputs, counts, gene overlap, or native results are invalid.
         Earlier completed inputs remain written.
@@ -246,6 +279,7 @@ def run_celltypist(
     if not model_file.is_file():
         raise ValueError(f"Model file does not exist: {model_path}")
     output_dirs = _resolve_output_dirs(input_h5ad=input_h5ad, output_dir_template=output_dir_template)
+    class_names = _load_class_names(class_names_path) if class_names_path else None
 
     import celltypist  # deferred: not a base CAS dependency
 
@@ -270,10 +304,15 @@ def run_celltypist(
             )
 
         result = celltypist.annotate(filename=prepared, model=model, mode=MODE, majority_voting=False)
+        predicted, decision, probability = result.predicted_labels, result.decision_matrix, result.probability_matrix
+        if class_names is not None:
+            predicted, decision, probability = _decode_classes(
+                labels=predicted, decision=decision, probability=probability, names=class_names
+            )
         labels, ranked = _rank_native(
-            predicted_labels=result.predicted_labels,
-            decision=result.decision_matrix,
-            probability=result.probability_matrix,
+            predicted_labels=predicted,
+            decision=decision,
+            probability=probability,
             barcodes=prepared.obs_names,
             top_k=top_k,
         )
@@ -304,11 +343,23 @@ def run_celltypist(
 )
 @click.option("--output-dir-template", required=True)
 @click.option("--top-k", default=4, show_default=True, type=click.IntRange(min=1))
-def run_celltypist_command(model_path: str, input_h5ad: tuple[str, ...], output_dir_template: str, top_k: int) -> None:
+@click.option(
+    "--class-names-path",
+    default=None,
+    type=click.Path(exists=True, dir_okay=False, resolve_path=True),
+    help="Parquet (class id index, 'label' column) decoding integer model class ids to cell-type names.",
+)
+def run_celltypist_command(
+    model_path: str, input_h5ad: tuple[str, ...], output_dir_template: str, top_k: int, class_names_path: str | None
+) -> None:
     """Annotate one or more raw-count H5AD files with a CellTypist model (best match, no majority voting)."""
     try:
         stats_list = run_celltypist(
-            model_path=model_path, input_h5ad=input_h5ad, output_dir_template=output_dir_template, top_k=top_k
+            model_path=model_path,
+            input_h5ad=input_h5ad,
+            output_dir_template=output_dir_template,
+            top_k=top_k,
+            class_names_path=class_names_path,
         )
     except ValueError as error:
         raise click.ClickException(str(error)) from error
