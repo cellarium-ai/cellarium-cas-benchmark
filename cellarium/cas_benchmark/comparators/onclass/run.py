@@ -189,7 +189,7 @@ def run_onclass(
     cell_type_nlp_emb_file: str,
     input_h5ad: list[str],
     output_dir_template: str,
-    top_k: int = 5,
+    top_k: int = 4,
 ) -> list[dict[str, Any]]:
     """Run pretrained, ontology-refined, quota-free OnClass inference over H5AD inputs.
 
@@ -307,7 +307,7 @@ def run_onclass(
     "--input-h5ad", required=True, multiple=True, type=click.Path(exists=True, dir_okay=False, resolve_path=True)
 )
 @click.option("--output-dir-template", required=True)
-@click.option("--top-k", default=5, show_default=True, type=click.IntRange(min=1))
+@click.option("--top-k", default=4, show_default=True, type=click.IntRange(min=1))
 def run_onclass_command(
     model_path: str,
     cell_type_network_file: str,

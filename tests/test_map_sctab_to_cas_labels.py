@@ -96,24 +96,19 @@ def test_non_ontology_cl_id_raises(tmp_path):
         _call_map(tmp_path, bad_rows, crosswalk_rows=crosswalk_rows)
 
 
-def test_duplicate_cl_ids_sum_and_rerank(tmp_path):
-    # alpha and beta both map to the same CL id via the crosswalk rows below; their
-    # per-rank scores must sum into one output rank, ordered by merged score.
+def test_duplicate_cl_ids_are_kept_per_rank(tmp_path):
+    # alpha and beta map to the same CL id; each rank keeps its own score, no merging.
     crosswalk_rows = [
         {"label": "alpha", "cl_id": "CL:0000002", "cl_label": "child_a"},
         {"label": "beta", "cl_id": "CL:0000002", "cl_label": "child_a"},
     ]
-    rows = [
-        _rank_row("alpha", 0.6, "beta", 0.3, "beta", 0.1),
-        _rank_row("alpha", 0.6, "beta", 0.3, "beta", 0.1),
-        _rank_row("alpha", 0.6, "beta", 0.3, "beta", 0.1),
-    ]
+    rows = [_rank_row("alpha", 0.6, "beta", 0.3, "beta", 0.1)] * 3
     result = _call_map(tmp_path, rows, crosswalk_rows=crosswalk_rows)
     labels_df = pd.read_csv(result["inferred_labels_path"], index_col=0)
-    assert labels_df.at["cell1", "cas_cell_type_name_1"] == "CL:0000002"
-    assert labels_df.at["cell1", "cas_cell_type_score_1"] == pytest.approx(1.0)
-    # Only one distinct CL id survives; rank 2 is empty.
-    assert pd.isna(labels_df.at["cell1", "cas_cell_type_name_2"])
+    names = [labels_df.at["cell1", f"cas_cell_type_name_{k}"] for k in (1, 2, 3)]
+    scores = [labels_df.at["cell1", f"cas_cell_type_score_{k}"] for k in (1, 2, 3)]
+    assert names == ["CL:0000002"] * 3
+    assert scores == pytest.approx([0.6, 0.3, 0.1])
 
 
 def test_metadata_model_name_and_rank_columns(tmp_path):

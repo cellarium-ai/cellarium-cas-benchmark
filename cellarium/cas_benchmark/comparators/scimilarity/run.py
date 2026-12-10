@@ -174,7 +174,7 @@ def run_scimilarity(
     model_path: str,
     input_h5ad: Sequence[str],
     output_dir_template: str,
-    top_k: int = 5,
+    top_k: int = 4,
     neighbors: int = 50,
     ef: int = 100,
     gene_overlap_threshold: int = 5000,
@@ -263,7 +263,7 @@ def run_scimilarity(
     "--input-h5ad", required=True, multiple=True, type=click.Path(exists=True, dir_okay=False, resolve_path=True)
 )
 @click.option("--output-dir-template", required=True)
-@click.option("--top-k", default=5, show_default=True, type=click.IntRange(min=1))
+@click.option("--top-k", default=4, show_default=True, type=click.IntRange(min=1))
 @click.option("--neighbors", default=50, show_default=True, type=click.IntRange(min=1))
 @click.option("--ef", default=100, show_default=True, type=click.IntRange(min=1))
 @click.option("--gene-overlap-threshold", default=5000, show_default=True, type=click.IntRange(min=1))

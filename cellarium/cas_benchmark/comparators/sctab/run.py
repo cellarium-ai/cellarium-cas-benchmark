@@ -254,7 +254,7 @@ def run_sc_tab(
     output_dir_template: str,
     chunk_size: int = 2048,
     min_gene_overlap: float = 0.5,
-    top_k: int = 5,
+    top_k: int = 4,
 ) -> t.List[t.Dict[str, t.Any]]:
     """
     Run scTab inference over one or more inputs and write top-k prediction CSVs.
@@ -380,7 +380,7 @@ def run_sc_tab(
 )
 @click.option(
     "--top-k",
-    default=5,
+    default=4,
     show_default=True,
     type=click.IntRange(min=1),
     help="Number of top predictions (labels + softmax scores) to write per cell.",

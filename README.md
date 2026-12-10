@@ -1,7 +1,7 @@
 # cellarium-cas-benchmark
 
 Benchmarking of [Cellarium CAS](https://github.com/cellarium-ai/cellarium-cas) and comparator
-cell-type annotation tools (Azimuth, Pan-Human Azimuth, scTab, SCimilarity, OnClass) against a
+cell-type annotation tools (Azimuth, Pan-Human Azimuth, CellTypist, scTab, SCimilarity, OnClass) against a
 labelled reference. Metrics: flat and hierarchical (Cell Ontology-aware) F-measure.
 
 This package depends on `cellarium-cas` (annotate output format, Cell Ontology cache).

@@ -63,7 +63,7 @@ https://onclass.readthedocs.io/en/latest/datasets.html and unpack them. Then::
         --cell-type-nlp-emb-file /ontology/cl.ontology.nlp.emb \
         --input-h5ad /data/my_dataset.h5ad \
         --output-dir-template /data/onclass_{stem} \
-        --top-k 5
+        --top-k 4
 
 ``--model-path`` is a checkpoint prefix (without extension); ``<prefix>.npz``,
 ``.index`` and ``.data-*`` must exist. Repeat ``--input-h5ad`` to reuse the loaded
@@ -101,18 +101,17 @@ Run conversion from project root::
         crosswalk_cl_label_col="cl_label",
         ontology_resource_path="/data/ontology_resource.json",
         model_name="<model_name from onclass_stats.json>",
-        top_k=5,
+        top_k=4,
     )
 
 Use the host-visible H5AD path: benchmarks reopen it. The helper writes
 ``inferred_labels.csv``, ``metadata.json``, ``ontology_response.json`` and
-``ontology_resource.json``. Multiple source IDs mapping to one target ID have
-their scores summed and reranked over the saved top-k, so trailing ranks can be
-empty. Then run::
+``ontology_resource.json``. Each rank keeps its own target ID and score;
+repeated target IDs are not merged. Then run::
 
     cellarium-cas-benchmark all \
         --annotate-dirs /data \
         --output-dir /data/benchmark_results \
         --gt-label <ground_truth_obs_column> \
         --inferred-label cas_cell_type_name_1 \
-        --f-measure-top-k 5
+        --f-measure-top-k 4

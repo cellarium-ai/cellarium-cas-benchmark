@@ -57,7 +57,7 @@ def map_onclass_to_cas_labels(
     ontology_resource_path: str,
     model_name: str,
     crosswalk_cl_label_col: str | None = None,
-    top_k: int = 5,
+    top_k: int = 4,
 ) -> dict[str, str]:
     """Convert OnClass predictions into CAS labels and metadata.
 

@@ -20,7 +20,7 @@ def scimilarity_to_cas_annotation(
     ontology_resource_path: str,
     output_dir: str,
     crosswalk_cl_label_col: str | None = None,
-    top_k: int = 5,
+    top_k: int = 4,
 ) -> dict[str, str]:
     """Build four CAS annotation files from SCimilarity predictions.
 

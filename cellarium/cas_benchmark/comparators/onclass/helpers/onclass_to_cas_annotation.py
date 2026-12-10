@@ -21,7 +21,7 @@ def onclass_to_cas_annotation(
     ontology_resource_path: str,
     model_name: str,
     crosswalk_cl_label_col: str | None = None,
-    top_k: int = 5,
+    top_k: int = 4,
 ) -> dict[str, str]:
     """Build four CAS annotation files from OnClass predictions.
 

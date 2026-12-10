@@ -17,7 +17,7 @@ def map_scimilarity_to_cas_labels(
     crosswalk_cl_id_col: str,
     ontology_resource_path: str,
     crosswalk_cl_label_col: str | None = None,
-    top_k: int = 5,
+    top_k: int = 4,
 ) -> dict[str, str]:
     """Convert SCimilarity predictions into CAS labels and metadata.
 

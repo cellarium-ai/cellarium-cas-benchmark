@@ -48,7 +48,7 @@ mount that directory and input data::
         --model-path /models/model_v1.1 \
         --input-h5ad /data/my_dataset.h5ad \
         --output-dir-template /data/scimilarity_{stem} \
-        --top-k 5
+        --top-k 4
 
 Repeat ``--input-h5ad`` to retain the loaded reference across inputs. Each output
 directory contains ``scimilarity_predictions.csv`` and ``scimilarity_stats.json``.
@@ -97,13 +97,13 @@ Run conversion from project root after creating the crosswalk::
         crosswalk_cl_label_col="cl_label",
         ontology_resource_path="/data/ontology_resource.json",
         output_dir="/data/scimilarity_annotate_dir",
-        top_k=5,
+        top_k=4,
     )
 
 The helper writes ``inferred_labels.csv``, ``metadata.json``,
 ``ontology_response.json``, and ``ontology_resource.json``. It rejects missing
-barcodes, crosswalk labels, and ontology terms; duplicate Cell Ontology terms per
-cell have scores summed and are reranked.
+barcodes, crosswalk labels, and ontology terms; each rank keeps its own Cell Ontology term
+and score (repeated terms are not merged).
 
 Place this directory beside CAS, scTab, or Azimuth annotate directories for the
 same H5AD, then run::
@@ -113,4 +113,4 @@ same H5AD, then run::
         --output-dir /data/benchmark_results \
         --gt-label <ground_truth_obs_column> \
         --inferred-label cas_cell_type_name_1 \
-        --f-measure-top-k 5
+        --f-measure-top-k 4

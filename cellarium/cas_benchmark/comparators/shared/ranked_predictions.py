@@ -67,28 +67,18 @@ def _build_cell_row(
     crosswalk_map: dict[str, str],
     crosswalk_label_map: dict[str, str],
 ) -> dict[str, Any]:
-    """Build one CAS row, merging duplicate Cell Ontology IDs."""
-    entries: dict[str, list[Any]] = {}
+    """Build one CAS row, mapping each ranked label to its Cell Ontology ID and keeping its score."""
+    row: dict[str, Any] = {}
     for rank in range(1, top_k + 1):
         label = predictions_df.at[barcode, f"predicted_label_{rank}"]
         if label is None or pd.isna(label):
             continue
         label_str = str(label)
         cl_id = crosswalk_map[label_str]
-        cl_label = crosswalk_label_map.get(label_str, cl_id)
         score = predictions_df.at[barcode, f"predicted_score_{rank}"]
-        score = float(score) if score is not None and not pd.isna(score) else 0.0
-        if cl_id in entries:
-            entries[cl_id][1] += score
-        else:
-            entries[cl_id] = [cl_label, score]
-
-    merged = sorted(entries.items(), key=lambda item: item[1][1], reverse=True)
-    row: dict[str, Any] = {}
-    for rank, (cl_id, (cl_label, score)) in enumerate(merged[:top_k], start=1):
-        row[f"cas_cell_type_label_{rank}"] = cl_label
+        row[f"cas_cell_type_label_{rank}"] = crosswalk_label_map.get(label_str, cl_id)
         row[f"cas_cell_type_name_{rank}"] = cl_id
-        row[f"cas_cell_type_score_{rank}"] = score
+        row[f"cas_cell_type_score_{rank}"] = float(score) if score is not None and not pd.isna(score) else 0.0
     return row
 
 
@@ -104,7 +94,7 @@ def map_ranked_predictions_to_cas_labels(
     model_name: str,
     comparator_name: str,
     crosswalk_cl_label_col: str | None = None,
-    top_k: int = 5,
+    top_k: int = 4,
 ) -> dict[str, str]:
     """Convert ranked predictions into CAS labels and metadata.
 

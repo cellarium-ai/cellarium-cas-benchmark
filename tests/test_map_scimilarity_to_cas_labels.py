@@ -46,7 +46,7 @@ def _map(tmp_path, *, predictions, crosswalk):
     )
 
 
-def test_mapper_reorders_barcodes_merges_cl_scores_and_sets_model_name(tmp_path):
+def test_mapper_reorders_barcodes_keeps_duplicate_cl_ranks_and_sets_model_name(tmp_path):
     predictions = {
         "predicted_label_1": {"cell1": "alpha", "cell2": "alpha"},
         "predicted_score_1": {"cell1": 0.7, "cell2": 0.2},
@@ -72,11 +72,9 @@ def test_mapper_reorders_barcodes_merges_cl_scores_and_sets_model_name(tmp_path)
         "cas_cell_type_score_2",
     ]
     assert labels.at["cell2", "cas_cell_type_label_1"] == "child_a"
-    assert pd.isna(labels.at["cell2", "cas_cell_type_label_2"])
-    assert labels.at["cell2", "cas_cell_type_name_1"] == "CL:0000002"
-    assert pd.isna(labels.at["cell2", "cas_cell_type_name_2"])
-    assert labels.at["cell2", "cas_cell_type_score_1"] == pytest.approx(0.6)
-    assert pd.isna(labels.at["cell2", "cas_cell_type_score_2"])
+    assert labels.at["cell2", "cas_cell_type_label_2"] == "child_a"
+    assert labels.loc["cell2", ["cas_cell_type_name_1", "cas_cell_type_name_2"]].tolist() == ["CL:0000002"] * 2
+    assert labels.loc["cell2", ["cas_cell_type_score_1", "cas_cell_type_score_2"]].tolist() == pytest.approx([0.2, 0.4])
     assert json.loads((tmp_path / "out" / "metadata.json").read_text())["model_name"] == "scimilarity_model_v1.1"
 
 

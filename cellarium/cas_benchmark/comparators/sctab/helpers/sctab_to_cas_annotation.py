@@ -28,7 +28,7 @@ def sctab_to_cas_annotation(
     model_name: str,
     output_dir: str,
     crosswalk_cl_label_col: t.Optional[str] = None,
-    top_k: int = 5,
+    top_k: int = 4,
 ) -> t.Dict[str, str]:
     """
     Produce a complete CAS-compatible annotate output directory from scTab predictions.

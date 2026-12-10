@@ -83,7 +83,7 @@ metadata files, and input::
         --cell-type-parquet /checkpoints/cell_type.parquet \
         --input-h5ad /data/my_dataset.h5ad \
         --output-dir-template /data/sctab_{stem} \
-        --top-k 5
+        --top-k 4
 
 ``model_type`` is one of ``tabnet``, ``mlp``, ``linear`` and selects the classifier
 architecture.  The checkpoint's ``classifier.*`` weights are loaded into that
@@ -127,13 +127,13 @@ Run from the project root (``cellarium-cas`` must be installed)::
         crosswalk_cl_label_col="CL_Label",      # optional but recommended
         ontology_resource_path="/path/to/ontology_resource.json",
         model_name="sctab_tabnet",
-        top_k=5,
+        top_k=4,
     )
 
 The helper validates that every predicted label maps through the crosswalk and that
 every mapped CL id exists in the ontology resource, then writes ``inferred_labels.csv``
-and ``metadata.json`` inside the output directory.  Ranks mapping to the same CL id are
-merged by summing their scores.
+and ``metadata.json`` inside the output directory.  Each rank keeps its own CL id and score;
+repeated CL ids are not merged.
 
 **Step 5 — Build the CAS-compatible ontology response**
 
@@ -152,7 +152,7 @@ builder)::
         ontology_resource_path="/path/to/ontology_resource.json",
         model_name="sctab_tabnet",
         output_dir="/data/sctab_annotate_dir",
-        top_k=5,
+        top_k=4,
     )
 
 **Step 6 — Run the benchmark**
