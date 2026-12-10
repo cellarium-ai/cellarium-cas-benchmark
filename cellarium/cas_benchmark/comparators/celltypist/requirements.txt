@@ -2,3 +2,4 @@ click==8.5.0
 celltypist==1.7.1
 scikit-learn==1.2.2
 numpy==1.26.4
+scipy==1.13.1
