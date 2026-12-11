@@ -43,7 +43,7 @@ def _validate_predictions(
             cl_id = crosswalk_map.get(label)
             if cl_id is None:
                 unmapped.add(label)
-            elif cl_id not in known_cl_ids:
+            elif cl_id != "" and cl_id not in known_cl_ids:
                 non_ontology.add(cl_id)
     if unmapped:
         sample = sorted(unmapped)[:20]
@@ -75,6 +75,10 @@ def _build_cell_row(
             continue
         label_str = str(label)
         cl_id = crosswalk_map[label_str]
+        if cl_id == "":
+            if rank == 1:
+                break
+            continue
         score = predictions_df.at[barcode, f"predicted_score_{rank}"]
         row[f"cas_cell_type_label_{rank}"] = crosswalk_label_map.get(label_str, cl_id)
         row[f"cas_cell_type_name_{rank}"] = cl_id
@@ -95,6 +99,7 @@ def map_ranked_predictions_to_cas_labels(
     comparator_name: str,
     crosswalk_cl_label_col: str | None = None,
     top_k: int = 4,
+    allow_blank_targets: bool = False,
 ) -> dict[str, str]:
     """Convert ranked predictions into CAS labels and metadata.
 
@@ -109,6 +114,7 @@ def map_ranked_predictions_to_cas_labels(
     :param comparator_name: Use this comparator name in validation errors.
     :param crosswalk_cl_label_col: Read display labels from this optional crosswalk column.
     :param top_k: Read and write this many prediction ranks.
+    :param allow_blank_targets: Treat blank targets as unmappable; blank rank 1 suppresses all ranks.
 
     :raises ValueError: If barcodes, labels, or Cell Ontology IDs are invalid.
     :returns: Return paths to inferred labels and metadata.
@@ -127,6 +133,7 @@ def map_ranked_predictions_to_cas_labels(
         crosswalk_label_col=crosswalk_label_col,
         crosswalk_cl_id_col=crosswalk_cl_id_col,
         crosswalk_cl_label_col=crosswalk_cl_label_col,
+        allow_blank_targets=allow_blank_targets,
     )
 
     with open(ontology_resource_path) as file:

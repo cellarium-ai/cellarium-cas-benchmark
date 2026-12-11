@@ -10,9 +10,12 @@ def load_crosswalk_maps(
     crosswalk_label_col: str,
     crosswalk_cl_id_col: str,
     crosswalk_cl_label_col: t.Optional[str],
+    *,
+    allow_blank_targets: bool = False,
 ) -> t.Tuple[t.Dict[str, str], t.Dict[str, str]]:
     """Load crosswalk CSV and return ``(crosswalk_map, crosswalk_label_map)``."""
-    crosswalk_df = pd.read_csv(crosswalk_csv_path)
+    converters = {crosswalk_cl_id_col: str.strip} if allow_blank_targets else None
+    crosswalk_df = pd.read_csv(crosswalk_csv_path, converters=converters)
     required_cols = [crosswalk_label_col, crosswalk_cl_id_col]
     if crosswalk_cl_label_col is not None:
         required_cols.append(crosswalk_cl_label_col)

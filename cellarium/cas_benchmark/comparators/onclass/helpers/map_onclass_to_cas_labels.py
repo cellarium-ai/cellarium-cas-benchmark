@@ -18,9 +18,9 @@ def _validate_crosswalk(
 ) -> None:
     """Reject missing columns, blank source labels, and duplicate source labels.
 
-    Blank target Cell Ontology IDs are allowed: the popV Tabula Sapiens crosswalk
-    leaves unseen classes unmapped. A predicted blank-target label still fails
-    later validation because it cannot resolve to a benchmark ontology term.
+    Allow blank target Cell Ontology IDs to mark explicitly unmappable labels.
+    An unmappable rank 1 blanks all ranks; an unmappable lower rank blanks
+    only that slot.
     """
     crosswalk_df = pd.read_csv(crosswalk_csv_path)
     for column in (crosswalk_label_col, crosswalk_cl_id_col):
@@ -98,4 +98,5 @@ def map_onclass_to_cas_labels(
         comparator_name="OnClass",
         crosswalk_cl_label_col=crosswalk_cl_label_col,
         top_k=top_k,
+        allow_blank_targets=True,
     )
