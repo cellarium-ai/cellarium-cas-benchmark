@@ -1,4 +1,4 @@
-FROM python:3.10-slim
+FROM python:3.11-slim
 
 # Only the packages the inference path imports are pinned; their transitive deps
 # resolve freely. Binary wheels only: fail rather than silently build or switch
