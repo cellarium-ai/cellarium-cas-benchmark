@@ -57,6 +57,20 @@ def _convert(
     )
 
 
+def test_conversion_allows_unmapped_crosswalk_target(tmp_path):
+    crosswalk = pd.concat(
+        [
+            CROSSWALK,
+            pd.DataFrame({"onclass_cl_id": ["unseen_label"], "cl_id": [None], "cl_label": [None]}),
+        ]
+    )
+
+    result = _convert(tmp_path, crosswalk=crosswalk)
+
+    labels = pd.read_csv(result["inferred_labels_path"], index_col=0)
+    assert labels["cas_cell_type_name_1"].tolist() == ["CL:0000002", "CL:0000002"]
+
+
 def test_converted_output_benchmarks_with_top_one_hierarchical_and_top_k_flat(tmp_path):
     result = _convert(tmp_path)
 

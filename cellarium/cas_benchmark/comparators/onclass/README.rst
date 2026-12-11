@@ -86,7 +86,8 @@ Supply a CSV mapping each OnClass source label to a term in the exact benchmark
 ``Annotation_Label``, ``CL_ID``, ``CL_Label``. The source column holds CL IDs for
 Krasnow predictions and reference-specific names for popV predictions. There is no
 implicit identity fallback, fuzzy matching, or obsolete-ID repair. Source labels
-must be unique and every source and target value must be nonblank.
+must be unique. Target Cell Ontology IDs must be nonblank when a predicted label
+uses that row; popV's unmapped unseen classes may leave the target blank.
 
 Convert and benchmark
 ---------------------

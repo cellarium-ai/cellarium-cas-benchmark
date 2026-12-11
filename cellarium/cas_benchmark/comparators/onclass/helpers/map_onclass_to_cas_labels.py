@@ -16,16 +16,21 @@ def _validate_crosswalk(
     crosswalk_label_col: str,
     crosswalk_cl_id_col: str,
 ) -> None:
-    """Reject missing columns, blank values, and duplicate source labels in the supplied crosswalk."""
+    """Reject missing columns, blank source labels, and duplicate source labels.
+
+    Blank target Cell Ontology IDs are allowed: the popV Tabula Sapiens crosswalk
+    leaves unseen classes unmapped. A predicted blank-target label still fails
+    later validation because it cannot resolve to a benchmark ontology term.
+    """
     crosswalk_df = pd.read_csv(crosswalk_csv_path)
     for column in (crosswalk_label_col, crosswalk_cl_id_col):
         if column not in crosswalk_df.columns:
             raise ValueError(
                 f"Column '{column}' not found in crosswalk CSV. Available columns: {list(crosswalk_df.columns)}"
             )
-        values = crosswalk_df[column]
-        if values.isna().any() or (values.astype(str).str.strip() == "").any():
-            raise ValueError(f"Crosswalk column '{column}' contains missing or blank values.")
+    source_values = crosswalk_df[crosswalk_label_col]
+    if source_values.isna().any() or (source_values.astype(str).str.strip() == "").any():
+        raise ValueError(f"Crosswalk column '{crosswalk_label_col}' contains missing or blank values.")
     duplicated = crosswalk_df.loc[crosswalk_df[crosswalk_label_col].duplicated(), crosswalk_label_col]
     if not duplicated.empty:
         raise ValueError(
