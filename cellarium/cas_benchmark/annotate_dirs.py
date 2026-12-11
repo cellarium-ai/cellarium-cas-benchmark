@@ -7,14 +7,10 @@ from cellarium.cas.cli._io import (
     INFERRED_LABELS_FILENAME,
     METADATA_FILENAME,
     ONTOLOGY_RESOURCE_FILENAME,
-    ONTOLOGY_RESPONSE_FILENAME,
     validate_annotate_output_dir,
 )
 
 BENCHMARK_REQUIRED_FILES = (
-    # ONTOLOGY_RESPONSE_FILENAME is checked for existence only (as a directory-validity sentinel);
-    # its content is not read by the benchmark pipeline.
-    ONTOLOGY_RESPONSE_FILENAME,
     INFERRED_LABELS_FILENAME,
     METADATA_FILENAME,
     ONTOLOGY_RESOURCE_FILENAME,
