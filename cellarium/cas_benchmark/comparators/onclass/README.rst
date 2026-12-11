@@ -37,7 +37,8 @@ the checkpoint's own class labels (CL IDs or reference-specific names).
 Inputs: raw counts from ``layers["counts"]``, or, only when that layer is absent,
 ``X``, so fallback ``X`` must be raw counts. Gene identifiers are matched by exact
 uppercased value from ``feature_name``, then ``gene_symbol``, then ``var_names``,
-then ``feature_id``; the first source with checkpoint overlap wins. The ``feature_id``
+then ``feature_id``; the source with the greatest checkpoint overlap wins, with
+earlier sources breaking ties. The ``feature_id``
 fallback supports identifier-based checkpoints such as popV (Ensembl IDs), while
 symbol-based checkpoints keep their documented precedence. Duplicate identifiers
 are summed before ``log1p``. No library-size normalization is applied, matching how

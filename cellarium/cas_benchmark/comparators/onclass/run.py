@@ -26,13 +26,15 @@ def _counts_source(*, adata: anndata.AnnData) -> str:
 
 
 def _gene_symbols(*, adata: anndata.AnnData, model_genes: list[str]) -> tuple[list[str], str]:
-    """Return gene identifiers from the first source overlapping the checkpoint genes.
+    """Return gene identifiers from the source with the greatest checkpoint overlap.
 
-    Symbol columns are tried before ``feature_id`` so symbol-based checkpoints keep
-    their documented precedence. Identifier-based checkpoints (such as popV) fall
-    back to Ensembl IDs in ``feature_id`` when no symbol column overlaps.
+    Candidates are tried in documented precedence order; ties stay with the earlier
+    source. Identifier-based checkpoints (such as popV) select ``feature_id`` when
+    its Ensembl IDs overlap more than the symbol columns.
     """
     first: tuple[list[str], str] | None = None
+    best: tuple[int, list[str], str] | None = None
+    model_genes_set = set(model_genes)
     for source in ("feature_name", "gene_symbol", "var_names", "feature_id"):
         if source != "var_names" and source not in adata.var.columns:
             continue
@@ -42,11 +44,14 @@ def _gene_symbols(*, adata: anndata.AnnData, model_genes: list[str]) -> tuple[li
         identifiers = pd.Index(raw).astype(str).str.strip().str.upper().tolist()
         if first is None:
             first = (identifiers, source)
-        if set(identifiers) & set(model_genes):
-            return identifiers, source
+        overlap = len(set(identifiers) & model_genes_set)
+        if best is None or overlap > best[0]:
+            best = (overlap, identifiers, source)
     if first is None:
         raise ValueError("No gene identifier source is available in the input H5AD.")
-    return first
+    if best is None or best[0] == 0:
+        return first
+    return best[1], best[2]
 
 
 def _raw_counts(*, adata: anndata.AnnData) -> sparse.csr_matrix:
