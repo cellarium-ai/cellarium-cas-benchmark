@@ -32,13 +32,7 @@ CROSSWALK = pd.DataFrame(
 
 
 def _convert(
-    tmp_path,
-    *,
-    predictions=PREDICTIONS,
-    crosswalk=CROSSWALK,
-    obs_names=("cell1", "cell2"),
-    output="annotate",
-    ontology=MOCK_ONTOLOGY_RESOURCE,
+    tmp_path, *, predictions=PREDICTIONS, crosswalk=CROSSWALK, obs_names=("cell1", "cell2"), output="annotate"
 ):
     """Write fixture inputs and run the full OnClass converter."""
     h5ad_path = tmp_path / "sample.h5ad"
@@ -48,7 +42,7 @@ def _convert(
     ).write_h5ad(h5ad_path)
     predictions.to_csv(tmp_path / "predictions.csv")
     crosswalk.to_csv(tmp_path / "crosswalk.csv", index=False)
-    (tmp_path / "ontology.json").write_text(json.dumps(ontology))
+    (tmp_path / "ontology.json").write_text(json.dumps(MOCK_ONTOLOGY_RESOURCE))
     return onclass_to_cas_annotation(
         predictions_csv_path=str(tmp_path / "predictions.csv"),
         h5ad_path=str(h5ad_path),
@@ -140,12 +134,3 @@ def test_converted_output_benchmarks_with_top_one_hierarchical_and_top_k_flat(tm
 def test_conversion_rejects_invalid_supplied_data(tmp_path, overrides, match):
     with pytest.raises(ValueError, match=match):
         _convert(tmp_path, **overrides)
-
-
-def test_conversion_derives_cl_names_when_resource_omits_them(tmp_path):
-    ontology = {key: value for key, value in MOCK_ONTOLOGY_RESOURCE.items() if key != "cl_names"}
-
-    result = _convert(tmp_path, ontology=ontology)
-
-    labels = pd.read_csv(result["inferred_labels_path"], index_col=0)
-    assert labels["cas_cell_type_name_1"].tolist() == ["CL:0000002", "CL:0000002"]

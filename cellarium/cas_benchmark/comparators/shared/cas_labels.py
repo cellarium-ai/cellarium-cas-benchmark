@@ -224,8 +224,6 @@ def build_ontology_response(
     # --- load ontology resource and build cache ---
     with open(ontology_resource_path) as f:
         ontology_resource = json.load(f)
-    if "cl_names" not in ontology_resource:
-        ontology_resource["cl_names"] = list(ontology_resource["cell_ontology_term_id_to_cell_type"])
     cell_ontology_cache = CellOntologyCache(ontology_resource)
 
     # --- load inferred labels ---
