@@ -25,21 +25,28 @@ def _counts_source(*, adata: anndata.AnnData) -> str:
     return "layers['counts']" if "counts" in adata.layers else "X"
 
 
-def _gene_symbol_source(*, adata: anndata.AnnData) -> str:
-    """Name the gene symbol source using the documented column precedence."""
-    for column in ("feature_name", "gene_symbol"):
-        if column in adata.var.columns:
-            return column
-    return "var_names"
+def _gene_symbols(*, adata: anndata.AnnData, model_genes: list[str]) -> tuple[list[str], str]:
+    """Return gene identifiers from the first source overlapping the checkpoint genes.
 
-
-def _gene_symbols(*, adata: anndata.AnnData) -> list[str]:
-    """Return stripped, uppercased gene symbols from the selected source."""
-    source = _gene_symbol_source(adata=adata)
-    symbols = adata.var_names if source == "var_names" else adata.var[source]
-    if pd.isna(symbols).any() or (pd.Index(symbols).astype(str).str.strip() == "").any():
-        raise ValueError(f"Gene symbol source '{source}' contains missing or empty values.")
-    return pd.Index(symbols).astype(str).str.strip().str.upper().tolist()
+    Symbol columns are tried before ``feature_id`` so symbol-based checkpoints keep
+    their documented precedence. Identifier-based checkpoints (such as popV) fall
+    back to Ensembl IDs in ``feature_id`` when no symbol column overlaps.
+    """
+    first: tuple[list[str], str] | None = None
+    for source in ("feature_name", "gene_symbol", "var_names", "feature_id"):
+        if source != "var_names" and source not in adata.var.columns:
+            continue
+        raw = adata.var_names if source == "var_names" else adata.var[source]
+        if pd.isna(raw).any() or (pd.Index(raw).astype(str).str.strip() == "").any():
+            raise ValueError(f"Gene identifier source '{source}' contains missing or empty values.")
+        identifiers = pd.Index(raw).astype(str).str.strip().str.upper().tolist()
+        if first is None:
+            first = (identifiers, source)
+        if set(identifiers) & set(model_genes):
+            return identifiers, source
+    if first is None:
+        raise ValueError("No gene identifier source is available in the input H5AD.")
+    return first
 
 
 def _raw_counts(*, adata: anndata.AnnData) -> sparse.csr_matrix:
@@ -55,33 +62,33 @@ def _raw_counts(*, adata: anndata.AnnData) -> sparse.csr_matrix:
     return counts
 
 
-def _prepare_counts(*, adata: anndata.AnnData, model_genes: list[str]) -> tuple[np.ndarray, list[str]]:
-    """Sum duplicate gene symbols and keep only checkpoint genes.
+def _prepare_counts(*, adata: anndata.AnnData, model_genes: list[str]) -> tuple[np.ndarray, list[str], str]:
+    """Sum duplicate gene identifiers and keep only checkpoint genes.
 
-    :param adata: Read raw counts and gene symbols from this AnnData object.
-    :param model_genes: Keep these checkpoint gene symbols, in checkpoint order.
+    :param adata: Read raw counts and gene identifiers from this AnnData object.
+    :param model_genes: Keep these checkpoint gene identifiers, in checkpoint order.
 
-    :raises ValueError: If the input is empty, has duplicate barcodes, invalid counts or symbols, or no gene overlap.
-    :returns: Return dense matched counts and the unique matched symbols in checkpoint order.
+    :raises ValueError: If the input is empty, has duplicate barcodes, invalid counts or identifiers, or no gene overlap.
+    :returns: Return dense matched counts, unique matched identifiers in checkpoint order, and the selected source.
     """
     if adata.n_obs == 0 or adata.n_vars == 0:
         raise ValueError("Input H5AD must contain at least one cell and one gene.")
     if not adata.obs_names.is_unique:
         raise ValueError("Input H5AD observation names must be unique.")
     counts = _raw_counts(adata=adata)
-    symbols = _gene_symbols(adata=adata)
+    identifiers, source = _gene_symbols(adata=adata, model_genes=model_genes)
 
-    present = set(symbols)
+    present = set(identifiers)
     matched = [gene for gene in dict.fromkeys(model_genes) if gene in present]
     if not matched:
         raise ValueError("Input genes do not overlap the checkpoint genes.")
     column_of = {gene: column for column, gene in enumerate(matched)}
-    rows = [row for row, symbol in enumerate(symbols) if symbol in column_of]
+    rows = [row for row, identifier in enumerate(identifiers) if identifier in column_of]
     projection = sparse.csr_matrix(
-        (np.ones(len(rows)), (rows, [column_of[symbols[row]] for row in rows])),
-        shape=(len(symbols), len(matched)),
+        (np.ones(len(rows)), (rows, [column_of[identifiers[row]] for row in rows])),
+        shape=(len(identifiers), len(matched)),
     )
-    return (counts @ projection).toarray(), matched
+    return (counts @ projection).toarray(), matched, source
 
 
 def _predictions_dataframe(
@@ -158,10 +165,15 @@ def _sha256(*, path: Path) -> str:
 
 
 def _validate_model(*, model: Any) -> tuple[list[str], list[str], int, int]:
-    """Validate a loaded checkpoint against the supported CL protocol.
+    """Validate a loaded checkpoint and return its genes and class labels in model order.
 
-    :raises ValueError: If the checkpoint is non-CL or mismatches the supplied ontology.
-    :returns: Return checkpoint genes, class IDs in model order, ``nco``, and ``nseen``.
+    Checkpoints may emit Cell Ontology IDs (for example the Krasnow model) or
+    reference-specific labels (for example the popV Tabula Sapiens model). CL
+    labels are checked against the supplied ontology; non-CL labels are passed
+    through unchanged for the crosswalk to resolve.
+
+    :raises ValueError: If the checkpoint genes, classes, or ontology are invalid.
+    :returns: Return checkpoint genes, class labels in model order, ``nco``, and ``nseen``.
     """
     genes = [str(gene) for gene in model.genes]
     if not genes or len(set(genes)) != len(genes):
@@ -171,15 +183,17 @@ def _validate_model(*, model: Any) -> tuple[list[str], list[str], int, int]:
         raise ValueError(f"Checkpoint must have 0 < nseen < nco; got nseen={nseen}, nco={nco}.")
     if set(model.i2co) != set(range(nco)):
         raise ValueError("Checkpoint i2co must cover exactly indices 0..nco-1.")
-    class_ids = [str(model.i2co[index]) for index in range(nco)]
-    if len(set(class_ids)) != nco or not all(_CL_ID_PATTERN.fullmatch(class_id) for class_id in class_ids):
-        raise ValueError(
-            "Checkpoint classes must be unique Cell Ontology IDs matching CL:\\d{7}; non-CL models are unsupported."
-        )
-    absent = sorted(set(class_ids) - set(model.cell_ontology_ids))
-    if absent:
-        raise ValueError(f"Checkpoint classes missing from the supplied ontology: {absent[:20]}.")
-    return genes, class_ids, nco, nseen
+    class_labels = [str(model.i2co[index]) for index in range(nco)]
+    if len(set(class_labels)) != nco or any(not label.strip() for label in class_labels):
+        raise ValueError("Checkpoint classes must be unique nonempty labels.")
+    is_cl = [_CL_ID_PATTERN.fullmatch(label) is not None for label in class_labels]
+    if any(is_cl) and not all(is_cl):
+        raise ValueError("Checkpoint classes must be either all Cell Ontology IDs or no Cell Ontology IDs.")
+    if all(is_cl):
+        absent = sorted(set(class_labels) - set(model.cell_ontology_ids))
+        if absent:
+            raise ValueError(f"Checkpoint classes missing from the supplied ontology: {absent[:20]}.")
+    return genes, class_labels, nco, nseen
 
 
 def run_onclass(
@@ -231,7 +245,7 @@ def run_onclass(
         for input_path in input_h5ad:
             adata = anndata.read_h5ad(filename=input_path)
             obs_names = adata.obs_names.astype(str).tolist()
-            counts, matched_genes = _prepare_counts(adata=adata, model_genes=genes)
+            counts, matched_genes, gene_source = _prepare_counts(adata=adata, model_genes=genes)
             features = model.ProcessTestFeature(
                 test_feature=counts,
                 test_genes=matched_genes,
@@ -284,7 +298,7 @@ def run_onclass(
                 "batch_correct": False,
                 "log_transform": True,
                 "counts_source": _counts_source(adata=adata),
-                "gene_symbol_source": _gene_symbol_source(adata=adata),
+                "gene_symbol_source": gene_source,
                 "artifact_sha256": artifact_sha256,
             }
             with open(output_dir / "onclass_stats.json", "w") as file:

@@ -17,11 +17,13 @@ Directory structure::
 Protocol
 --------
 
-There is no universal pretrained OnClass reference. Choose one Cell Ontology
-checkpoint explicitly (official prefixes look like ``OnClass_full_<reference>``,
-for example ``OnClass_full_krasnow_10x``). Non-CL checkpoints, such as ``allen``,
-are rejected. Species and tissue of the reference decide whether coverage matches
-your data; mouse or lung references are not universal human models. The published
+There is no universal pretrained OnClass reference. Choose one checkpoint
+explicitly (official prefixes look like ``OnClass_full_<reference>``, for example
+``OnClass_full_krasnow_10x``). Checkpoints may emit Cell Ontology IDs (the Krasnow
+model) or reference-specific labels (the popV Tabula Sapiens model). CL labels are
+checked against the supplied ontology; non-CL labels are passed through unchanged
+for the crosswalk. Species and tissue of the reference decide whether coverage
+matches your data; mouse or lung references are not universal human models. The published
 "full" models are trained on all of their reference data, so benchmark only on
 datasets disjoint from the chosen reference.
 
@@ -30,14 +32,16 @@ ontology refinement on, ``unseen_ratio=-1`` (no unseen-cell quota; unseen types
 are still predicted through ontology propagation), no score centering, no batch
 correction. Scores are native all-type propagation scores, ranked descending
 (ties by model class index); they are not calibrated probabilities. Labels are
-the checkpoint's own Cell Ontology IDs.
+the checkpoint's own class labels (CL IDs or reference-specific names).
 
 Inputs: raw counts from ``layers["counts"]``, or, only when that layer is absent,
-``X``, so fallback ``X`` must be raw counts. Genes are matched by exact uppercased
-symbol from ``feature_name``, then ``gene_symbol``, then ``var_names``; duplicate
-symbols are summed before ``log1p``. No library-size normalization is applied,
-matching how the published checkpoints were generated. Inputs with zero gene
-overlap fail. The checkpoint ``.npz`` is unpickled by upstream; load trusted
+``X``, so fallback ``X`` must be raw counts. Gene identifiers are matched by exact
+uppercased value from ``feature_name``, then ``gene_symbol``, then ``var_names``,
+then ``feature_id``; the first source with checkpoint overlap wins. The ``feature_id``
+fallback supports identifier-based checkpoints such as popV (Ensembl IDs), while
+symbol-based checkpoints keep their documented precedence. Duplicate identifiers
+are summed before ``log1p``. No library-size normalization is applied, matching how
+the published checkpoints were generated. Inputs with zero gene overlap fail. The checkpoint ``.npz`` is unpickled by upstream; load trusted
 checkpoints only. Whole H5ADs are predicted at once; large inputs can exhaust
 memory and then fail rather than being subsampled.
 
@@ -76,11 +80,12 @@ hashes, and ``model_name``). The model name is
 Crosswalk
 ---------
 
-Supply a CSV mapping each OnClass source CL ID to a term in the exact benchmark
+Supply a CSV mapping each OnClass source label to a term in the exact benchmark
 ``ontology_resource.json`` (identity rows where valid), for example columns
-``onclass_cl_id``, ``cl_id``, ``cl_label``. There is no implicit identity
-fallback, fuzzy matching, or obsolete-ID repair. Source IDs must be unique and
-every source and target value must be nonblank.
+``Annotation_Label``, ``CL_ID``, ``CL_Label``. The source column holds CL IDs for
+Krasnow predictions and reference-specific names for popV predictions. There is no
+implicit identity fallback, fuzzy matching, or obsolete-ID repair. Source labels
+must be unique and every source and target value must be nonblank.
 
 Convert and benchmark
 ---------------------
@@ -96,9 +101,9 @@ Run conversion from project root::
         h5ad_path="/data/my_dataset.h5ad",
         output_dir="/data/onclass_annotate_dir",
         crosswalk_csv_path="/data/onclass_crosswalk.csv",
-        crosswalk_label_col="onclass_cl_id",
-        crosswalk_cl_id_col="cl_id",
-        crosswalk_cl_label_col="cl_label",
+        crosswalk_label_col="Annotation_Label",
+        crosswalk_cl_id_col="CL_ID",
+        crosswalk_cl_label_col="CL_Label",
         ontology_resource_path="/data/ontology_resource.json",
         model_name="<model_name from onclass_stats.json>",
         top_k=4,
