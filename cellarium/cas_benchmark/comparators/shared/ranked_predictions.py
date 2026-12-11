@@ -131,6 +131,8 @@ def map_ranked_predictions_to_cas_labels(
 
     with open(ontology_resource_path) as file:
         ontology_resource = json.load(file)
+    if "cl_names" not in ontology_resource:
+        ontology_resource["cl_names"] = list(ontology_resource["cell_ontology_term_id_to_cell_type"])
     cell_ontology_cache = CellOntologyCache(ontology_resource)
     _validate_predictions(
         predictions_df=predictions_df,
