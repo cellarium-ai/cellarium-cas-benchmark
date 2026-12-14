@@ -8,14 +8,14 @@ import pandas as pd
 import pytest
 from click.testing import CliRunner
 
-from cellarium.cas_benchmark._benchmark_impl import (
+from cellarium.cas_benchmark.cli import benchmark_group
+from cellarium.cas_benchmark.manager import (
     _ranked_inferred_label_columns,
     run_aggregate_step,
     run_confusion_matrix_step,
     run_f_measure_step,
     run_hierarchical_f_measure_step,
 )
-from cellarium.cas_benchmark.cli import benchmark_group
 from tests._fixtures import MOCK_ONTOLOGY_RESOURCE
 
 
@@ -24,7 +24,7 @@ def _write_json(path: Path, payload: t.Dict[str, t.Any]) -> None:
         json.dump(payload, f)
 
 
-def _write_benchmark_fixture(tmp_path: Path, include_rank_3: bool = True) -> t.Tuple[Path, Path]:
+def _write_benchmark_fixture(tmp_path: Path, include_rank_3: bool = True) -> t.Tuple[Path, Path, Path]:
     input_path = tmp_path / "sample.h5ad"
     cell_ids = ["cell_1", "cell_2", "cell_3"]
     adata = anndata.AnnData(
@@ -56,12 +56,13 @@ def _write_benchmark_fixture(tmp_path: Path, include_rank_3: bool = True) -> t.T
         inferred_labels["cas_cell_type_name_3"] = ["CL:0000001", "CL:0000001", "CL:0000001"]
     inferred_labels.to_csv(annotate_dir / "inferred_labels.csv")
 
-    return annotate_parent, tmp_path / "benchmark_results"
+    return annotate_parent, tmp_path / "benchmark_results", annotate_dir / "ontology_resource.json"
 
 
 def _run_pipeline(
     annotate_parent: Path,
     benchmark_dir: Path,
+    ontology_resource: Path,
     f_measure_top_k: int = 1,
 ) -> None:
     run_confusion_matrix_step(
@@ -76,10 +77,10 @@ def _run_pipeline(
 
 
 def test_top_k_flat_f_measure_does_not_change_hierarchical(tmp_path):
-    annotate_parent, benchmark_dir = _write_benchmark_fixture(tmp_path)
+    annotate_parent, benchmark_dir, ontology_resource_path = _write_benchmark_fixture(tmp_path)
 
-    _run_pipeline(annotate_parent, benchmark_dir, f_measure_top_k=2)
-    run_hierarchical_f_measure_step(benchmark_dir)
+    _run_pipeline(annotate_parent, benchmark_dir, ontology_resource_path, f_measure_top_k=2)
+    run_hierarchical_f_measure_step(benchmark_dir, ontology_resource_path)
 
     # k=1 and k=2 directories must both exist; no old cm_raw/ directory
     assert (benchmark_dir / "cm_raw_k1").exists()
@@ -114,10 +115,10 @@ def test_ranked_inferred_label_columns_requires_top_one_suffix():
 
 def test_top_k_clamps_to_available_columns(tmp_path):
     """When k exceeds available ranked columns, metrics are clamped to max available rank."""
-    annotate_parent, benchmark_dir = _write_benchmark_fixture(tmp_path, include_rank_3=False)
+    annotate_parent, benchmark_dir, ontology_resource_path = _write_benchmark_fixture(tmp_path, include_rank_3=False)
 
     # k=3 requested but only _1 and _2 columns exist — should not raise
-    _run_pipeline(annotate_parent, benchmark_dir, f_measure_top_k=3)
+    _run_pipeline(annotate_parent, benchmark_dir, ontology_resource_path, f_measure_top_k=3)
 
     per_sample = pd.read_csv(benchmark_dir / "f_measure_per_sample.csv").iloc[0]
     # k=3 must be clamped to k=2 (same column list), so metrics are identical
@@ -126,9 +127,9 @@ def test_top_k_clamps_to_available_columns(tmp_path):
 
 
 def test_default_top_one_preserves_existing_flat_f_measure(tmp_path):
-    annotate_parent, benchmark_dir = _write_benchmark_fixture(tmp_path)
+    annotate_parent, benchmark_dir, ontology_resource_path = _write_benchmark_fixture(tmp_path)
 
-    _run_pipeline(annotate_parent, benchmark_dir)
+    _run_pipeline(annotate_parent, benchmark_dir, ontology_resource_path)
 
     per_sample = pd.read_csv(benchmark_dir / "f_measure_per_sample.csv").iloc[0]
     assert per_sample["tp_k1"] == 1
@@ -159,13 +160,13 @@ def test_top_k_option_is_only_on_matrix_build_commands():
 
 
 def test_cells_without_prediction_are_excluded_and_reported(tmp_path):
-    annotate_parent, benchmark_dir = _write_benchmark_fixture(tmp_path)
+    annotate_parent, benchmark_dir, ontology_resource_path = _write_benchmark_fixture(tmp_path)
     labels_path = annotate_parent / "run_model_a_sample_1" / "inferred_labels.csv"
     labels = pd.read_csv(labels_path, index_col=0)
     labels.loc["cell_2"] = np.nan
     labels.to_csv(labels_path)
 
-    _run_pipeline(annotate_parent, benchmark_dir)
+    _run_pipeline(annotate_parent, benchmark_dir, ontology_resource_path)
 
     missing = pd.read_csv(benchmark_dir / "cm_raw_k1" / "run_model_a_sample_1" / "missing_predictions.csv")
     assert missing.to_dict("records") == [{"cell_id": "cell_2", "gt_label": "CL:0000003"}]
@@ -177,9 +178,9 @@ def test_cells_without_prediction_are_excluded_and_reported(tmp_path):
 
 
 def test_no_missing_predictions_file_when_every_cell_is_predicted(tmp_path):
-    annotate_parent, benchmark_dir = _write_benchmark_fixture(tmp_path)
+    annotate_parent, benchmark_dir, ontology_resource_path = _write_benchmark_fixture(tmp_path)
 
-    _run_pipeline(annotate_parent, benchmark_dir)
+    _run_pipeline(annotate_parent, benchmark_dir, ontology_resource_path)
 
     assert not (benchmark_dir / "cm_raw_k1" / "run_model_a_sample_1" / "missing_predictions.csv").exists()
     assert pd.read_csv(benchmark_dir / "f_measure_per_sample.csv")["coverage"].iloc[0] == 1.0

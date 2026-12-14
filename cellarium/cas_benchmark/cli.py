@@ -1,7 +1,7 @@
 """
 Click command definitions for ``cellarium-cas-benchmark``.
 
-Benchmark implementations live in :mod:`cellarium.cas_benchmark._benchmark_impl`, which imports
+Benchmark implementations live in :mod:`cellarium.cas_benchmark.manager`, which imports
 heavy dependencies at file level.  This module stays lightweight so ``--help`` stays fast.
 
 Pipeline
@@ -61,6 +61,17 @@ _f_measure_top_k_option = click.option(
 )
 
 
+_ontology_resource_option = click.option(
+    "--ontology-resource",
+    required=True,
+    type=click.Path(exists=True, dir_okay=False, resolve_path=True),
+    help=(
+        "Path to the shared ontology_resource.json snapshot that all confusion matrices in "
+        "--output-dir were built against (e.g. from any of the annotate output dirs)."
+    ),
+)
+
+
 @click.group("benchmark")
 def benchmark_group() -> None:
     """Compute benchmarking metrics against CAS annotate outputs."""
@@ -85,7 +96,7 @@ def confusion_matrix_command(
     and predicted labels from inferred_labels.csv.  The matrix is aligned to the full
     Cell Ontology cl_names universe from ontology_resource.json.
     """
-    from cellarium.cas_benchmark._benchmark_impl import run_confusion_matrix_step
+    from cellarium.cas_benchmark.manager import run_confusion_matrix_step
 
     try:
         result = run_confusion_matrix_step(
@@ -109,7 +120,7 @@ def aggregate_command(output_dir: str) -> None:
     Groups all matrices in cm_raw/ by their model_name metadata field and sums each group
     into one aggregated sparse confusion matrix.
     """
-    from cellarium.cas_benchmark._benchmark_impl import run_aggregate_step
+    from cellarium.cas_benchmark.manager import run_aggregate_step
 
     try:
         result = run_aggregate_step(output_dir)
@@ -136,7 +147,7 @@ def f_measure_command(output_dir: str) -> None:
                                            f1_macro, precision_macro, recall_macro,
                                            precision_weighted, recall_weighted, f1_weighted)
     """
-    from cellarium.cas_benchmark._benchmark_impl import run_f_measure_step
+    from cellarium.cas_benchmark.manager import run_f_measure_step
 
     try:
         result = run_f_measure_step(output_dir)
@@ -149,7 +160,8 @@ def f_measure_command(output_dir: str) -> None:
 
 @benchmark_group.command("hierarchical")
 @_output_dir_option
-def hierarchical_command(output_dir: str) -> None:
+@_ontology_resource_option
+def hierarchical_command(output_dir: str, ontology_resource: str) -> None:
     """Compute hierarchical F-measure metrics from confusion matrices.
 
     Implements the Kiritchenko et al. approach: hierarchical TP/FP/FN are derived
@@ -171,10 +183,10 @@ def hierarchical_command(output_dir: str) -> None:
                                                h_precision_weighted, h_recall_weighted,
                                                h_f1_weighted)
     """
-    from cellarium.cas_benchmark._benchmark_impl import run_hierarchical_f_measure_step
+    from cellarium.cas_benchmark.manager import run_hierarchical_f_measure_step
 
     try:
-        result = run_hierarchical_f_measure_step(output_dir)
+        result = run_hierarchical_f_measure_step(output_dir, ontology_resource)
     except (ValueError, FileNotFoundError) as exc:
         raise click.UsageError(str(exc)) from exc
 
@@ -188,11 +200,13 @@ def hierarchical_command(output_dir: str) -> None:
 @_gt_label_option
 @_inferred_label_option
 @_f_measure_top_k_option
+@_ontology_resource_option
 def all_command(
     annotate_dirs: str,
     output_dir: str,
     gt_label: str,
     inferred_label: str,
+    ontology_resource: str,
     f_measure_top_k: int,
 ) -> None:
     """Run the full benchmark pipeline in one command.
@@ -200,7 +214,7 @@ def all_command(
     Equivalent to running confusion-matrix -> aggregate -> f-measure -> hierarchical
     in sequence.  All artifacts are written to <output-dir>.
     """
-    from cellarium.cas_benchmark._benchmark_impl import run_all_steps
+    from cellarium.cas_benchmark.manager import run_all_steps
 
     try:
         result = run_all_steps(
@@ -208,6 +222,7 @@ def all_command(
             output_dir,
             gt_label,
             inferred_label,
+            ontology_resource,
             f_measure_top_k=f_measure_top_k,
         )
     except (ValueError, FileNotFoundError) as exc:

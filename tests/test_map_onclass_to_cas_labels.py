@@ -95,6 +95,8 @@ def test_converted_output_benchmarks_with_top_one_hierarchical_and_top_k_flat(tm
             "truth",
             "--inferred-label",
             "cas_cell_type_name_1",
+            "--ontology-resource",
+            str(tmp_path / "ontology.json"),
             "--f-measure-top-k",
             "2",
         ],

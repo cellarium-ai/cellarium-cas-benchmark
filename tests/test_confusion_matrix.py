@@ -6,11 +6,10 @@ import numpy as np
 import pytest
 import scipy.sparse
 
+from cellarium.cas_benchmark.io import load_confusion_matrix, save_confusion_matrix
 from cellarium.cas_benchmark.metrics.confusion_matrix import (
     aggregate_confusion_matrices,
     build_confusion_matrix,
-    load_confusion_matrix,
-    save_confusion_matrix,
 )
 from tests._fixtures import LABELS, MOCK_ONTOLOGY_RESOURCE
 

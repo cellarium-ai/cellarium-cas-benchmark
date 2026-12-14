@@ -15,7 +15,16 @@ from cellarium.cas_benchmark.comparators.onclass.run import (
 MODEL_GENES = ["A", "B", "MISSING"]
 
 
-def _adata(*, counts, symbols=("b", "A", "a", "unused"), obs_names=("c1",), x=None, layer=True, symbol_col=True, feature_ids=None):
+def _adata(
+    *,
+    counts,
+    symbols=("b", "A", "a", "unused"),
+    obs_names=("c1",),
+    x=None,
+    layer=True,
+    symbol_col=True,
+    feature_ids=None,
+):
     """Build an AnnData whose counts sit in a layer (default) or only in ``X``."""
     counts = np.asarray(counts, dtype=float).reshape(len(obs_names), -1)
     n_vars = counts.shape[1]
