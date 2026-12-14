@@ -244,7 +244,7 @@ For custom groupings (e.g. by assay type or tissue), use
 ``aggregate_confusion_matrices`` directly
 in a notebook::
 
-    from cellarium.cas_benchmark.confusion_matrix import (
+    from cellarium.cas_benchmark.metrics.confusion_matrix import (
         load_confusion_matrix,
         aggregate_confusion_matrices,
         save_confusion_matrix,

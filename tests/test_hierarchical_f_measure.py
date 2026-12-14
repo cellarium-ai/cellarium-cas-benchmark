@@ -13,8 +13,8 @@ import hiclass.metrics as hc_metrics
 import numpy as np
 import scipy.sparse
 
-from cellarium.cas_benchmark.confusion_matrix import build_confusion_matrix
-from cellarium.cas_benchmark.hierarchical_f_measure import compute_hierarchical_f_measure_from_cm
+from cellarium.cas_benchmark.metrics.confusion_matrix import build_confusion_matrix
+from cellarium.cas_benchmark.metrics.hierarchical_f_measure import compute_hierarchical_f_measure_from_cm
 from tests._fixtures import LABEL_PATHS, LABELS, ONTOLOGY_CACHE
 
 # ---------------------------------------------------------------------------

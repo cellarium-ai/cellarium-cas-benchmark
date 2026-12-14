@@ -6,8 +6,8 @@ import numpy as np
 import scipy.sparse
 from sklearn.metrics import f1_score, precision_score, recall_score
 
-from cellarium.cas_benchmark.confusion_matrix import build_confusion_matrix
-from cellarium.cas_benchmark.f_measure import compute_f_measure_from_cm
+from cellarium.cas_benchmark.metrics.confusion_matrix import build_confusion_matrix
+from cellarium.cas_benchmark.metrics.f_measure import compute_f_measure_from_cm
 from tests._fixtures import LABELS
 
 # ---------------------------------------------------------------------------

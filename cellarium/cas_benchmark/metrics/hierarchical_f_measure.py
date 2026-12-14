@@ -26,7 +26,7 @@ import numpy as np
 import scipy.sparse
 from cellarium.cas.postprocessing.cell_ontology.cell_ontology_cache import CellOntologyCache
 
-from ._metrics_utils import _safe_div, _safe_f1
+from cellarium.cas_benchmark.metrics import _utils
 
 
 def compute_hierarchical_f_measure_from_cm(
@@ -99,9 +99,9 @@ def compute_hierarchical_f_measure_from_cm(
             node_h_fn[node] += count
 
     # --- Micro metrics ---
-    h_precision_micro = _safe_div(h_tp, h_tp + h_fp, zero_division)
-    h_recall_micro = _safe_div(h_tp, h_tp + h_fn, zero_division)
-    h_f1_micro = _safe_f1(h_precision_micro, h_recall_micro, zero_division)
+    h_precision_micro = _utils.safe_div(numerator=h_tp, denominator=h_tp + h_fp, zero_division=zero_division)
+    h_recall_micro = _utils.safe_div(numerator=h_tp, denominator=h_tp + h_fn, zero_division=zero_division)
+    h_f1_micro = _utils.safe_f1(precision=h_precision_micro, recall=h_recall_micro, zero_division=zero_division)
 
     # --- Macro & weighted metrics: OvR per ontology node ---
     node_f1s: t.List[float] = []
@@ -119,9 +119,9 @@ def compute_hierarchical_f_measure_from_cm(
         if support == 0:
             continue
         fp = node_h_fp[node]
-        p = _safe_div(tp, tp + fp, zero_division)
-        r = _safe_div(tp, tp + fn, zero_division)
-        f1 = _safe_f1(p, r, zero_division)
+        p = _utils.safe_div(numerator=tp, denominator=tp + fp, zero_division=zero_division)
+        r = _utils.safe_div(numerator=tp, denominator=tp + fn, zero_division=zero_division)
+        f1 = _utils.safe_f1(precision=p, recall=r, zero_division=zero_division)
         node_f1s.append(f1)
         node_ps.append(p)
         node_rs.append(r)

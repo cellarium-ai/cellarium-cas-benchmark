@@ -29,14 +29,14 @@ from cellarium.cas.postprocessing.cell_ontology.cell_ontology_cache import (
 )
 
 from cellarium.cas_benchmark.annotate_dirs import BENCHMARK_REQUIRED_FILES, collect_annotate_output_dirs
-from cellarium.cas_benchmark.confusion_matrix import (
+from cellarium.cas_benchmark.metrics.confusion_matrix import (
     aggregate_confusion_matrices,
     build_confusion_matrix,
     load_confusion_matrix,
     save_confusion_matrix,
 )
-from cellarium.cas_benchmark.f_measure import compute_f_measure_from_cm
-from cellarium.cas_benchmark.hierarchical_f_measure import (
+from cellarium.cas_benchmark.metrics.f_measure import compute_f_measure_from_cm
+from cellarium.cas_benchmark.metrics.hierarchical_f_measure import (
     compute_hierarchical_f_measure_from_cm,
 )
 

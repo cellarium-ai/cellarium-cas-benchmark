@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 import scipy.sparse
 
-from cellarium.cas_benchmark.confusion_matrix import (
+from cellarium.cas_benchmark.metrics.confusion_matrix import (
     aggregate_confusion_matrices,
     build_confusion_matrix,
     load_confusion_matrix,

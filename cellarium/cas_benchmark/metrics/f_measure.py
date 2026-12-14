@@ -14,7 +14,7 @@ import typing as t
 import numpy as np
 import scipy.sparse
 
-from ._metrics_utils import _safe_div, _safe_f1
+from cellarium.cas_benchmark.metrics._utils import safe_div, safe_f1
 
 
 def compute_f_measure_from_cm(
@@ -50,9 +50,9 @@ def compute_f_measure_from_cm(
     fp = int((col_sums - diag).sum())
     fn = int((row_sums - diag).sum())
 
-    precision_micro = _safe_div(tp, tp + fp, zero_division)
-    recall_micro = _safe_div(tp, tp + fn, zero_division)
-    f1_micro = _safe_f1(precision_micro, recall_micro, zero_division)
+    precision_micro = safe_div(numerator=tp, denominator=tp + fp, zero_division=zero_division)
+    recall_micro = safe_div(numerator=tp, denominator=tp + fn, zero_division=zero_division)
+    f1_micro = safe_f1(precision=precision_micro, recall=recall_micro, zero_division=zero_division)
 
     nonzero_mask = (row_sums > 0) | (col_sums > 0)
     class_tp = diag[nonzero_mask].astype(np.float64)
