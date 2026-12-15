@@ -24,6 +24,7 @@ dependencies = [
     "scipy",
     "scikit-learn>=1.5.1",
     "hiclass>=5.0.2,<6.0",
+    "tqdm",
 ]
 
 [project.optional-dependencies]

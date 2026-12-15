@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 from cellarium.cas.logging import logger
+from tqdm import tqdm
 
 from cellarium.cas_benchmark import io
 from cellarium.cas_benchmark.metrics.confusion_matrix import build_confusion_matrix
@@ -21,6 +22,10 @@ from cellarium.cas_benchmark.metrics.top_k import (
 )
 
 __all__ = ["run_confusion_matrix_step"]
+
+
+# ponytail: fixed factor; inputs are <=101 MB and workers idle on GCS latency. Measure RSS if samples grow.
+_IO_OVERSUBSCRIPTION = 8
 
 
 def run_confusion_matrix_step(
@@ -75,7 +80,7 @@ def run_confusion_matrix_step(
     )
 
     if worker_count <= 1:
-        for record in records:
+        for record in tqdm(records, desc="Building confusion matrices", unit="sample", disable=None):
             _process_manifest_record(
                 record=record,
                 manifest_columns=manifest_columns,
@@ -98,7 +103,9 @@ def run_confusion_matrix_step(
                 )
                 for record in records
             ]
-            for future in as_completed(futures):
+            for future in tqdm(
+                as_completed(futures), total=len(futures), desc="Building confusion matrices", unit="sample", disable=None
+            ):
                 future.result()
 
     logger.info("Confusion matrices ready for %d samples (top-k=%d) in %s", len(records), f_measure_top_k, output_dir_path)
@@ -108,8 +115,8 @@ def _resolve_worker_count(*, max_workers: int | None, n_samples: int) -> int:
     """
     Resolve the number of worker processes for one build invocation.
 
-    ``None`` selects one worker per available CPU core, capped at the number of samples so small manifests do not
-    pay for idle processes.
+    ``None`` selects ``_IO_OVERSUBSCRIPTION`` worker processes per available CPU core, capped at the number of
+    samples. Each sample reads two small files over a network filesystem, so workers mostly wait on I/O.
 
     :param max_workers: Explicit worker count, or ``None`` for the automatic default.
     :param n_samples: Number of manifest records to process.
@@ -122,7 +129,7 @@ def _resolve_worker_count(*, max_workers: int | None, n_samples: int) -> int:
         raise ValueError("max_workers must be at least 1.")
     if n_samples == 0:
         return 0
-    requested = max_workers if max_workers is not None else (os.cpu_count() or 1)
+    requested = max_workers if max_workers is not None else (os.cpu_count() or 1) * _IO_OVERSUBSCRIPTION
     return min(requested, n_samples)
 
 

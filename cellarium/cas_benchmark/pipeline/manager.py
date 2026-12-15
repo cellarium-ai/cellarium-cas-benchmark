@@ -8,6 +8,10 @@ per-sample rows when the grouping spec is empty, or for groups otherwise.
 
 import typing as t
 from pathlib import Path
+from shutil import copyfile, copytree
+from tempfile import TemporaryDirectory
+
+from cellarium.cas.logging import logger
 
 from cellarium.cas_benchmark import io
 from cellarium.cas_benchmark.pipeline.steps.aggregate_cms import run_aggregate_step
@@ -41,7 +45,7 @@ def run_build_cms(
     :param gt_label: Ground-truth obs column name in the original ``.h5ad``.
     :param inferred_label: Predicted-label column name in ``inferred_labels.csv``.
     :param f_measure_top_k: Maximum k to build.
-    :param max_workers: Worker process count. ``None`` uses the automatic per-core default.
+    :param max_workers: Worker process count. ``None`` oversubscribes CPU cores for I/O-bound builds.
 
     :raises FileNotFoundError: If the ontology resource or a manifest input is missing.
     :raises ValueError: If *f_measure_top_k*, *max_workers*, or sample data is invalid.
@@ -128,45 +132,56 @@ def run_all_steps(
     Run the full benchmark pipeline: confusion-matrix -> (aggregate -> F-measure -> hierarchical) per grouping.
 
     Build and per-sample reports run once. Aggregation and grouped reports run once per entry of *group_by_list*.
+    Every run builds from scratch in a local temporary directory. Copy artifacts to *output_dir* only after
+    all steps succeed. Publication is not atomic; use a fresh output directory to avoid mixing runs.
 
     :param manifest_path: Path to the manifest CSV.
-    :param output_dir: Benchmarking workspace directory.
+    :param output_dir: Destination directory for completed benchmark artifacts.
     :param ontology_resource_path: Shared ``ontology_resource.json`` snapshot.
     :param gt_label: Ground-truth obs column name in the original ``.h5ad``.
     :param inferred_label: Predicted-label column name in ``inferred_labels.csv``.
     :param group_by_list: Grouping criteria; each is an ordered tuple of manifest columns defining a group.
     :param f_measure_top_k: Maximum k for flat F-measure.
-    :param max_workers: Worker process count for the confusion-matrix build. ``None`` uses the automatic per-core
-        default.
+    :param max_workers: Worker process count for the confusion-matrix build. ``None`` oversubscribes CPU cores for
+        I/O-bound builds.
 
     :raises FileNotFoundError: If prerequisite artifacts or the ontology resource are missing.
     :raises ValueError: If the manifest or grouping columns are invalid.
+    :raises OSError: If staging or publishing artifacts fails.
     """
     manifest = io.load_manifest(manifest_path)
     group_by_list = [io.validate_group_by(manifest, group_by) for group_by in group_by_list]
 
-    run_confusion_matrix_step(
-        manifest=manifest,
-        output_dir=output_dir,
-        ontology_resource_path=ontology_resource_path,
-        gt_label=gt_label,
-        inferred_label=inferred_label,
-        f_measure_top_k=f_measure_top_k,
-        max_workers=max_workers,
-    )
-    run_f_measure_step(manifest=manifest, output_dir=output_dir, group_by=())
-    run_hierarchical_f_measure_step(
-        manifest=manifest,
-        output_dir=output_dir,
-        ontology_resource_path=ontology_resource_path,
-        group_by=(),
-    )
-    for group_by in group_by_list:
-        run_aggregate_step(manifest=manifest, output_dir=output_dir, group_by=group_by)
-        run_f_measure_step(manifest=manifest, output_dir=output_dir, group_by=group_by)
+    with TemporaryDirectory(prefix="cas-benchmark-") as temp_dir:
+        workspace = Path(temp_dir)
+        run_confusion_matrix_step(
+            manifest=manifest,
+            output_dir=workspace,
+            ontology_resource_path=ontology_resource_path,
+            gt_label=gt_label,
+            inferred_label=inferred_label,
+            f_measure_top_k=f_measure_top_k,
+            max_workers=max_workers,
+        )
+        run_f_measure_step(manifest=manifest, output_dir=workspace, group_by=())
         run_hierarchical_f_measure_step(
             manifest=manifest,
-            output_dir=output_dir,
+            output_dir=workspace,
             ontology_resource_path=ontology_resource_path,
-            group_by=group_by,
+            group_by=(),
         )
+        for group_by in group_by_list:
+            run_aggregate_step(manifest=manifest, output_dir=workspace, group_by=group_by)
+            run_f_measure_step(manifest=manifest, output_dir=workspace, group_by=group_by)
+            run_hierarchical_f_measure_step(
+                manifest=manifest,
+                output_dir=workspace,
+                ontology_resource_path=ontology_resource_path,
+                group_by=group_by,
+            )
+
+        destination = Path(output_dir).resolve()
+        logger.info("Publishing benchmark artifacts to %s", destination)
+        # ponytail: copy into place; use a fresh destination if a partial copy must not mix with old results.
+        copytree(src=workspace, dst=destination, dirs_exist_ok=True, copy_function=copyfile)
+        logger.info("Published benchmark artifacts to %s", destination)
