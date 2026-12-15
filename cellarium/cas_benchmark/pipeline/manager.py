@@ -6,9 +6,10 @@ Manager for the manifest-driven benchmark pipeline.
 per-sample rows when the grouping spec is empty, or for groups otherwise.
 """
 
+import tarfile
 import typing as t
 from pathlib import Path
-from shutil import copyfile, copytree
+from shutil import copyfile, copytree, ignore_patterns
 from tempfile import TemporaryDirectory
 
 from cellarium.cas.logging import logger
@@ -20,6 +21,8 @@ from cellarium.cas_benchmark.pipeline.steps.report_metrics import (
     run_f_measure_step,
     run_hierarchical_f_measure_step,
 )
+
+CONFUSION_MATRICES_ARCHIVE = "confusion_matrices.tar"
 
 __all__ = ["run_all_steps", "run_build_cms", "run_aggregate", "run_report_metrics"]
 
@@ -181,7 +184,19 @@ def run_all_steps(
             )
 
         destination = Path(output_dir).resolve()
+        destination.mkdir(parents=True, exist_ok=True)
         logger.info("Publishing benchmark artifacts to %s", destination)
-        # ponytail: copy into place; use a fresh destination if a partial copy must not mix with old results.
-        copytree(src=workspace, dst=destination, dirs_exist_ok=True, copy_function=copyfile)
+        # Matrices go out as one sequentially written tar; GCS FUSE chokes on thousands of small objects.
+        matrix_dirs = ("cm_raw_k*", "cm_aggregate_k*")
+        copytree(
+            src=workspace,
+            dst=destination,
+            dirs_exist_ok=True,
+            copy_function=copyfile,
+            ignore=ignore_patterns(*matrix_dirs),
+        )
+        with (destination / CONFUSION_MATRICES_ARCHIVE).open("wb") as stream:
+            with tarfile.open(fileobj=stream, mode="w|") as archive:
+                for matrix_dir in sorted(p for pattern in matrix_dirs for p in workspace.glob(pattern)):
+                    archive.add(matrix_dir, arcname=matrix_dir.name)
         logger.info("Published benchmark artifacts to %s", destination)
