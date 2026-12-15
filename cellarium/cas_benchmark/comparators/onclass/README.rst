@@ -114,14 +114,19 @@ Run conversion from project root::
         top_k=4,
     )
 
-Use the host-visible H5AD path: benchmarks reopen it. The helper writes
-``inferred_labels.csv``, ``metadata.json``, ``ontology_response.json`` and
-``ontology_resource.json``. Each rank keeps its own target ID and score;
-repeated target IDs are not merged. Then run::
+Use the host-visible H5AD path in the manifest ``test_file_path`` column; benchmarks reopen it.
+The helper writes ``inferred_labels.csv``, ``metadata.json``, ``ontology_response.json`` and
+``ontology_resource.json``. Each rank keeps its own target ID and score; repeated target IDs
+are not merged. Then run::
+
+    # manifest.csv row
+    # onclass_1,/data/onclass_annotate_dir,/data/labelled.h5ad,<model_name>,dataset_1,donor_1,10x,cell,tissue_1
 
     cellarium-cas-benchmark all \
-        --annotate-dirs /data \
+        --manifest /data/manifest.csv \
         --output-dir /data/benchmark_results \
         --gt-label <ground_truth_obs_column> \
         --inferred-label cas_cell_type_name_1 \
+        --ontology-resource /data/ontology_resource.json \
+        --group-by model_name \
         --f-measure-top-k 4

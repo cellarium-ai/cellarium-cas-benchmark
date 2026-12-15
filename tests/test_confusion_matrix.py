@@ -5,6 +5,7 @@ Unit tests for build_confusion_matrix, aggregate_confusion_matrices, and save/lo
 import numpy as np
 import pytest
 import scipy.sparse
+import sklearn.metrics
 
 from cellarium.cas_benchmark.io import load_confusion_matrix, save_confusion_matrix
 from cellarium.cas_benchmark.metrics.confusion_matrix import (
@@ -71,6 +72,17 @@ def test_build_cm_full_universe_produces_correct_shape():
     full_labels = MOCK_ONTOLOGY_RESOURCE["cl_names"]
     cm = build_confusion_matrix(["CL:0000001"], ["CL:0000001"], full_labels)
     assert cm.shape == (len(full_labels), len(full_labels))
+
+
+def test_build_cm_matches_sklearn_reference():
+    rng = np.random.default_rng(0)
+    y_true = [LABELS[index] for index in rng.integers(0, len(LABELS), 500)]
+    y_pred = [LABELS[index] for index in rng.integers(0, len(LABELS), 500)]
+
+    cm = build_confusion_matrix(y_true, y_pred, LABELS)
+    reference = sklearn.metrics.confusion_matrix(y_true, y_pred, labels=LABELS)
+
+    np.testing.assert_array_equal(cm.toarray(), reference)
 
 
 # ---------------------------------------------------------------------------

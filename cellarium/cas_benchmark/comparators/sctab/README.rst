@@ -157,21 +157,24 @@ builder)::
 
 **Step 6 — Run the benchmark**
 
-After Step 5, the output directory contains all four files required by
-``cellarium-cas-benchmark`` (``inferred_labels.csv``, ``metadata.json``,
-``ontology_response.json``, ``ontology_resource.json``).
+After Step 5, the output directory contains the prediction files
+``cellarium-cas-benchmark`` reads (``inferred_labels.csv``) plus provenance files.
+Add the directory to a manifest and run the full pipeline::
 
-Run the full pipeline in one command::
+    # manifest.csv row
+    # sctab_1,/data/sctab_annotate_dir,/data/labelled.h5ad,sctab_tabnet,dataset_1,donor_1,10x,cell,tissue_1
 
     cellarium-cas-benchmark all \
-        --annotate-dirs  /data \
-        --output-dir     /data/benchmark_results \
-        --gt-label       <your_ground_truth_obs_column> \
-        --inferred-label cas_cell_type_name_1
+        --manifest /data/manifest.csv \
+        --output-dir /data/benchmark_results \
+        --gt-label <your_ground_truth_obs_column> \
+        --inferred-label cas_cell_type_name_1 \
+        --ontology-resource /data/ontology_resource.json \
+        --group-by model_name
 
-Here ``/data`` is the **parent directory** containing ``sctab_annotate_dir`` as a
-subdirectory.  Point ``--annotate-dirs`` at the same parent that holds your CAS
-annotate output directories to compare all tools in one run.
+``test_file_path`` is the labelled ``.h5ad`` used for ground truth. Relative manifest paths
+resolve against the manifest's directory. ``--group-by`` accepts any non-path manifest
+column, so scTab model types group under ``model_name`` as before.
 
 
 Notes

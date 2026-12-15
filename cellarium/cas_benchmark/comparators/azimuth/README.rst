@@ -154,21 +154,26 @@ Or run Steps 4 and 5 together with the combined helper::
 
 **Step 6 — Run the benchmark**
 
-After Steps 4 and 5, ``/data/azimuth_annotate_dir`` contains all four files
-required by ``cellarium-cas-benchmark`` (``inferred_labels.csv``,
-``metadata.json``, ``ontology_response.json``, ``ontology_resource.json``).
+After Steps 4 and 5, ``/data/azimuth_annotate_dir`` contains the prediction files
+``cellarium-cas-benchmark`` reads (``inferred_labels.csv``) plus provenance files.
+Add the directory to a manifest and run the full pipeline::
 
-Run the full pipeline in one command::
+    # manifest.csv
+    # sample_id,annotate_dir,test_file_path,model_name,dataset_id,donor_id,assay,suspension_type,tissue
+    # azimuth_1,/data/azimuth_annotate_dir,/data/labelled.h5ad,azimuth,dataset_1,donor_1,10x,cell,tissue_1
 
     cellarium-cas-benchmark all \
-        --annotate-dirs  /data \
+        --manifest       /data/manifest.csv \
         --output-dir     /data/benchmark_results \
         --gt-label       <your_ground_truth_obs_column> \
-        --inferred-label cas_cell_type_name_1
+        --inferred-label cas_cell_type_name_1 \
+        --ontology-resource /data/ontology_resource.json \
+        --group-by       model_name
 
-Here ``/data`` is the **parent directory** containing ``azimuth_annotate_dir`` as a
-subdirectory.  Point ``--annotate-dirs`` at the same parent that holds your CAS
-annotate output directories to compare all tools in one run.
+``test_file_path`` is the labelled ``.h5ad`` used for ground truth. Relative manifest paths
+resolve against the manifest's directory. ``--group-by`` accepts any non-path manifest
+column, so comparing tools by ``model_name`` and samples by ``dataset_id`` is just a
+different grouping.
 
 
 Notes

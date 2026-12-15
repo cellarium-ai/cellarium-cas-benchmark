@@ -83,12 +83,28 @@ def test_converted_output_benchmarks_with_top_one_hierarchical_and_top_k_flat(tm
     )
 
     output_dir = tmp_path / "benchmark_results"
+    manifest_path = tmp_path / "manifest.csv"
+    pd.DataFrame(
+        [
+            {
+                "sample_id": "onclass_sample",
+                "annotate_dir": result["output_dir"],
+                "test_file_path": str(tmp_path / "sample.h5ad"),
+                "model_name": MODEL_NAME,
+                "dataset_id": "dataset_1",
+                "donor_id": "donor_1",
+                "assay": "assay_1",
+                "suspension_type": "cell",
+                "tissue": "tissue_1",
+            }
+        ]
+    ).to_csv(manifest_path, index=False)
     cli = CliRunner().invoke(
         benchmark_group,
         [
             "all",
-            "--annotate-dirs",
-            str(tmp_path / "annotate_parent"),
+            "--manifest",
+            str(manifest_path),
             "--output-dir",
             str(output_dir),
             "--gt-label",
@@ -103,12 +119,12 @@ def test_converted_output_benchmarks_with_top_one_hierarchical_and_top_k_flat(tm
     )
     assert cli.exit_code == 0, cli.output
 
-    flat = pd.read_csv(output_dir / "f_measure_per_group.csv").iloc[0]
-    assert flat["group_name"] == MODEL_NAME
+    flat = pd.read_csv(output_dir / "f_measure_by_model_name.csv").iloc[0]
+    assert flat["model_name"] == MODEL_NAME
     np.testing.assert_allclose(flat["f1_micro_k1"], 0.5)
     np.testing.assert_allclose(flat["f1_micro_k2"], 1.0)
     # top-1: cell1 exact (tp 2), cell2 predicts child_a vs child_b (shared parent tp 1, fp 1, fn 1)
-    hierarchical = pd.read_csv(output_dir / "hierarchical_f_measure_per_group.csv").iloc[0]
+    hierarchical = pd.read_csv(output_dir / "hierarchical_f_measure_by_model_name.csv").iloc[0]
     np.testing.assert_allclose(hierarchical["h_f1_micro"], 0.75)
 
 

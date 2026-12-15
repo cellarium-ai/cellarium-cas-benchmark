@@ -16,16 +16,27 @@ pip install -e .   # also installs cellarium-cas
 
 ## Use
 
-```bash
-cellarium-cas annotate --input-path labelled.h5ad --output-dir ./run_a \
-    --cas-api-token $CAS_API_TOKEN --infer-labels --save-ontology-resource
+Run `cellarium-cas annotate` for each sample, then write a CSV manifest:
 
-cellarium-cas-benchmark all --annotate-dirs ./runs --output-dir ./benchmark_results ...
+```csv
+sample_id,annotate_dir,test_file_path,model_name,dataset_id,donor_id,assay,suspension_type,tissue
+run_a_1,./run_a,./labelled.h5ad,model_a,dataset_1,donor_1,10x,cell,tissue_1
 ```
 
-See [`docs/benchmarking.rst`](docs/benchmarking.rst) for the full pipeline and output columns, and
-`cellarium/cas_benchmark/comparators/<tool>/README.rst` for how to run each comparator
-(each has a `Dockerfile`; build with the comparator directory as context).
+```bash
+cellarium-cas-benchmark all \
+    --manifest samples.csv \
+    --output-dir ./benchmark_results \
+    --gt-label cell_type_ontology_term_id \
+    --inferred-label cas_cell_type_name_1 \
+    --ontology-resource ./ontology_resource.json \
+    --group-by model_name \
+    --group-by dataset_id
+```
+
+`--group-by` accepts any non-path manifest column. See [`docs/benchmarking.rst`](docs/benchmarking.rst) for the
+full pipeline and output columns, and `cellarium/cas_benchmark/comparators/<tool>/README.rst` for how to run each
+comparator (each has a `Dockerfile`; build with the comparator directory as context).
 
 ## Develop
 

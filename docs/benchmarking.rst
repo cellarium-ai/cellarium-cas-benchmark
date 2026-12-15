@@ -27,11 +27,11 @@ Clone the repository and install it from source (pulls in ``cellarium-cas``)::
 
     pip install -e .
 
-Preparing annotate output directories
-++++++++++++++++++++++++++++++++++++++
+Preparing annotate outputs and a manifest
++++++++++++++++++++++++++++++++++++++++++
 
 Run ``cellarium-cas annotate`` with ``--infer-labels`` and ``--save-ontology-resource``
-to produce the files required for benchmarking::
+to produce the predictions required for benchmarking::
 
     cellarium-cas annotate \
         --input-path labelled_dataset.h5ad \
@@ -40,20 +40,25 @@ to produce the files required for benchmarking::
         --infer-labels \
         --save-ontology-resource
 
-Each annotate output directory must contain:
+Each annotate output directory must contain ``inferred_labels.csv`` (``cas_cell_type_name_1``
+holds the most granular CL term ID). The benchmark reads ground truth from an explicit
+``.h5ad`` path in the manifest; it does not read ``metadata.json``.
 
-* ``inferred_labels.csv`` — predicted cell type labels (``cas_cell_type_name_1``
-  holds the most granular CL term ID).
-* ``ontology_resource.json`` — the Cell Ontology resource used during annotation.
-* ``metadata.json`` — provenance (``input_path``, ``model_name``, …).
-* ``ontology_response.json`` — the raw annotation response.
+Write a CSV manifest listing every sample. Required columns are ``annotate_dir``,
+``test_file_path``, and ``model_name``. ``sample_id`` is optional and defaults to the
+annotate directory's basename. Relative paths resolve against the manifest's directory::
 
-The ground-truth labels are read from the original ``.h5ad`` at
-``metadata["input_path"]``.  That column must contain CL ontology term IDs
-(e.g. ``"CL:0000540"``) for hierarchical metrics.
-Use ``cas_cell_type_name_k`` when the ground-truth column contains CL term IDs;
-use ``cas_cell_type_label_k`` only if the ground-truth column and benchmark label
-universe are human-readable labels too.
+    sample_id,annotate_dir,test_file_path,model_name,dataset_id,donor_id,assay,suspension_type,tissue
+    run_a_1,./run_model_a_sample_1,./labelled_dataset.h5ad,model_a,dataset_1,donor_1,10x,cell,tissue_1
+    run_b_1,./run_model_b_sample_1,./labelled_dataset.h5ad,model_b,dataset_1,donor_1,10x,cell,tissue_1
+
+Extra manifest columns are preserved as sample metadata and may be used for grouping.
+``suspension type`` is accepted as an alias for ``suspension_type``.
+
+The ground-truth ``test_file_path`` column must contain CL ontology term IDs
+(e.g. ``"CL:0000540"``) for hierarchical metrics. Use ``cas_cell_type_name_k`` when the
+ground-truth column contains CL term IDs; use ``cas_cell_type_label_k`` only if the
+ground-truth column and benchmark label universe are human-readable labels too.
 
 
 Running the full pipeline via CLI
@@ -63,14 +68,18 @@ The ``cellarium-cas-benchmark all`` command runs all four pipeline steps in one
 call::
 
     cellarium-cas-benchmark all \
-        --annotate-dirs ./annotate_outputs \
+        --manifest      samples.csv \
         --output-dir    ./benchmark_results \
         --gt-label      cell_type_ontology_term_id \
         --inferred-label cas_cell_type_name_1 \
+        --ontology-resource ./ontology_resource.json \
+        --group-by      model_name \
+        --group-by      dataset_id \
         --f-measure-top-k 3
 
-``--annotate-dirs`` may be a directory whose immediate subdirectories are annotate
-output dirs, or a ``.txt`` file listing one path per line.
+``--group-by`` selects the manifest columns used for grouped metrics. Repeat it to
+group by several columns; default is ``model_name``. Grouped output filenames encode the
+grouping columns, not their values: ``f_measure_by_model_name_dataset_id.csv``.
 
 ``--f-measure-top-k`` computes flat F-measure for every k from 1 to the given value.
 All k results appear as separate column sets (suffixed ``_k{n}``) in a single wide-format
@@ -79,16 +88,16 @@ CSV — no separate output files per k.
 
 After the command completes, ``benchmark_results/`` contains::
 
-    cm_raw_k1/                       # per-sample sparse confusion matrices (top-1 predictions)
-    cm_raw_k2/                       # per-sample sparse confusion matrices (top-2 hit predictions)
+    cm_raw_k1/<sample_id>/           # per-sample sparse confusion matrices (top-1)
+    cm_raw_k2/<sample_id>/           # per-sample sparse confusion matrices (top-2)
     ...                              # one directory per k up to --f-measure-top-k
-    cm_aggregate_k1/                 # per-model aggregated confusion matrices (top-1)
-    ...                              # one directory per k
-    cm_raw_k1/<sample>/missing_predictions.csv  # only if cells had no prediction: cell_id, gt_label
-    f_measure_per_sample.csv         # F-measure per annotate run (wide format; columns suffixed _k{n})
-    f_measure_per_group.csv          # F-measure per model (aggregated; wide format)
+    cm_aggregate_k1/<group_by>/<group>/  # grouped sparse confusion matrices (top-1)
+    ...                              # one directory per k and grouping
+    cm_raw_k1/<sample_id>/missing_predictions.csv  # only if cells had no prediction
+    f_measure_per_sample.csv         # F-measure per manifest sample (wide format)
+    f_measure_by_<group_by>.csv      # F-measure per group
     hierarchical_f_measure_per_sample.csv
-    hierarchical_f_measure_per_group.csv
+    hierarchical_f_measure_by_<group_by>.csv
 
 Running steps individually
 +++++++++++++++++++++++++++
@@ -98,39 +107,55 @@ re-compute only the metric CSVs after adding new runs::
 
     # Step 1 — build per-sample confusion matrices
     cellarium-cas-benchmark confusion-matrix \
-        --annotate-dirs ./annotate_outputs \
+        --manifest      samples.csv \
         --output-dir    ./benchmark_results \
         --gt-label      cell_type_ontology_term_id \
         --inferred-label cas_cell_type_name_1 \
+        --ontology-resource ./ontology_resource.json \
         --f-measure-top-k 3
 
-    # Step 2 — aggregate by model name
+    # Step 2 — aggregate by selected columns
     cellarium-cas-benchmark aggregate \
-        --output-dir ./benchmark_results
+        --manifest samples.csv \
+        --output-dir ./benchmark_results \
+        --group-by model_name
 
     # Step 3 — F-measure CSVs
     cellarium-cas-benchmark f-measure \
-        --output-dir ./benchmark_results
+        --manifest samples.csv \
+        --output-dir ./benchmark_results \
+        --group-by model_name
 
     # Step 4 — hierarchical F-measure CSVs
     cellarium-cas-benchmark hierarchical \
-        --output-dir ./benchmark_results
+        --manifest samples.csv \
+        --output-dir ./benchmark_results \
+        --ontology-resource ./ontology_resource.json \
+        --group-by model_name
+
+Omit ``--group-by`` on ``f-measure`` or ``hierarchical`` to compute per-sample metrics only.
+Provide ``--group-by`` to compute grouped metrics only. Run both commands to get both outputs.
 
 Output columns
 ++++++++++++++
 
-**f_measure_per_sample.csv** and **f_measure_per_group.csv**:
+**f_measure_per_sample.csv** and **f_measure_by_<group_by>.csv**:
 
 Metric columns are repeated for each k value and suffixed with ``_k{n}`` (e.g.
-``tp_k1``, ``f1_micro_k2``).  Identity columns have no suffix.
+``tp_k1``, ``f1_micro_k2``). Identity columns have no suffix: per-sample rows carry
+the manifest's non-path columns; grouped rows carry the selected grouping columns and
+``n_samples``.
 
 .. list-table::
    :header-rows: 1
 
    * - Column
      - Description
-   * - ``model_name`` / ``group_name``
-     - Model name (per-sample has ``model_name`` + ``test_sample``; per-group has ``group_name``).
+   * - Manifest identity columns
+     - Per-sample rows carry ``sample_id``, ``model_name``, and any other non-path manifest columns.
+       Grouped rows carry the columns named in ``--group-by``.
+   * - ``n_samples``
+     - Number of manifest samples aggregated into a group (grouped rows only).
    * - ``n_cells_total`` / ``n_cells_missing`` / ``coverage``
      - Cells in the sample, cells excluded because ``--inferred-label`` was empty, and the share
        still scored. Empty for confusion matrices built before these were tracked.
@@ -159,7 +184,7 @@ Metric columns are repeated for each k value and suffixed with ``_k{n}`` (e.g.
    * - ``f1_weighted_k{n}``
      - Support-weighted F1.
 
-**hierarchical_f_measure_per_sample.csv** and **hierarchical_f_measure_per_group.csv**:
+**hierarchical_f_measure_per_sample.csv** and **hierarchical_f_measure_by_<group_by>.csv**:
 
 .. list-table::
    :header-rows: 1
@@ -222,40 +247,96 @@ Low-level functions operate on arrays and confusion matrices::
         cm, label_order, cache
     )
 
-The high-level pipeline functions mirror the CLI steps::
+The high-level pipeline functions mirror the CLI steps and take a validated manifest::
 
-    from cellarium.cas_benchmark._benchmark_impl import (
+    from cellarium.cas_benchmark.io import load_manifest
+    from cellarium.cas_benchmark.pipeline import (
         run_confusion_matrix_step,
         run_aggregate_step,
         run_f_measure_step,
         run_hierarchical_f_measure_step,
     )
 
-    run_confusion_matrix_step("./annotate_outputs", "./bench", "cell_type_ontology_term_id", "cas_cell_type_name_1")
-    run_aggregate_step("./bench")
-    run_f_measure_step("./bench")
-    run_hierarchical_f_measure_step("./bench")
+    manifest = load_manifest("samples.csv")
+
+    run_confusion_matrix_step(
+        manifest=manifest,
+        output_dir="./bench",
+        ontology_resource_path="./ontology_resource.json",
+        gt_label="cell_type_ontology_term_id",
+        inferred_label="cas_cell_type_name_1",
+    )
+    run_aggregate_step(manifest=manifest, output_dir="./bench", group_by=("model_name", "dataset_id"))
+    run_f_measure_step(manifest=manifest, output_dir="./bench", group_by=())
+    run_f_measure_step(manifest=manifest, output_dir="./bench", group_by=("model_name", "dataset_id"))
+    run_hierarchical_f_measure_step(
+        manifest=manifest,
+        output_dir="./bench",
+        ontology_resource_path="./ontology_resource.json",
+        group_by=(),
+    )
+    run_hierarchical_f_measure_step(
+        manifest=manifest,
+        output_dir="./bench",
+        ontology_resource_path="./ontology_resource.json",
+        group_by=("model_name", "dataset_id"),
+    )
+
+For parallel workers, call the manager entry points with a manifest path. ``run_aggregate`` computes all groups for
+one grouping criterion. ``run_report_metrics`` computes all metric types for per-sample rows when ``group_by`` is
+empty, or for groups otherwise. Flat and hierarchical metrics are always written::
+
+    from cellarium.cas_benchmark.pipeline import (
+        run_aggregate,
+        run_build_cms,
+        run_report_metrics,
+    )
+
+    run_build_cms(
+        "samples.csv",
+        "./bench",
+        "./ontology_resource.json",
+        gt_label="cell_type_ontology_term_id",
+        inferred_label="cas_cell_type_name_1",
+    )
+    run_aggregate("samples.csv", "./bench", group_by=("model_name",))
+    run_report_metrics(
+        "samples.csv",
+        "./bench",
+        group_by=(),
+        ontology_resource_path="./ontology_resource.json",
+    )
+    run_report_metrics(
+        "samples.csv",
+        "./bench",
+        group_by=("model_name",),
+        ontology_resource_path="./ontology_resource.json",
+    )
+
+``run_build_cms`` and ``run_confusion_matrix_step`` process samples in parallel with
+``ProcessPoolExecutor``. By default they use one process per available CPU core, capped at
+the number of samples. Pass ``max_workers=...`` to override the default.
 
 Aggregating custom groups
 +++++++++++++++++++++++++
 
-The CLI ``aggregate`` command groups confusion matrices by ``model_name`` automatically.
-For custom groupings (e.g. by assay type or tissue), use
-``aggregate_confusion_matrices`` directly
-in a notebook::
+Grouping is a manifest query, not a separate filesystem convention. Pass any non-path manifest
+columns to ``--group-by`` or ``group_by=``. Each grouping recomputes aggregates from the raw
+per-sample matrices::
 
-    from cellarium.cas_benchmark.metrics.confusion_matrix import (
-        load_confusion_matrix,
-        aggregate_confusion_matrices,
-        save_confusion_matrix,
+    run_aggregate_step(manifest=manifest, output_dir="./bench", group_by=("assay", "tissue"))
+    run_f_measure_step(manifest=manifest, output_dir="./bench", group_by=("assay", "tissue"))
+    run_hierarchical_f_measure_step(
+        manifest=manifest,
+        output_dir="./bench",
+        ontology_resource_path="./ontology_resource.json",
+        group_by=("assay", "tissue"),
     )
 
-    cms = []
-    for run_dir in my_custom_group_dirs:
-        cm, _ = load_confusion_matrix(run_dir)
-        cms.append(cm)
-
-    agg = aggregate_confusion_matrices(cms)
+This writes ``f_measure_by_assay__tissue.csv`` and
+``hierarchical_f_measure_by_assay__tissue.csv``, with one row per observed assay/tissue
+combination. Grouping by ``sample_id`` or path columns is rejected; use the per-sample CSV
+for that.
 
 Comparator integrations
 +++++++++++++++++++++++

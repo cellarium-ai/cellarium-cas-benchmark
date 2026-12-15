@@ -7,13 +7,10 @@ represent predicted labels.  All matrices are expanded to the full Cell Ontology
 ``cl_names`` label universe so that aggregation across runs is always safe.
 """
 
-import json
 import typing as t
-from pathlib import Path
 
 import numpy as np
 import scipy.sparse
-from sklearn.metrics import confusion_matrix as _sklearn_confusion_matrix
 
 CM_MATRIX_FILENAME = "confusion_matrix.npz"
 CM_META_FILENAME = "confusion_matrix_meta.json"
@@ -54,59 +51,14 @@ def build_confusion_matrix(
         parts.append("For Azimuth outputs, curate the crosswalk so every Azimuth label maps to a valid CL term ID.")
         raise ValueError("\n".join(parts))
 
-    dense = _sklearn_confusion_matrix(y_true, y_pred, labels=label_order)
-    return scipy.sparse.csr_matrix(dense)
+    label_index = {label: index for index, label in enumerate(label_order)}
+    n_labels = len(label_order)
+    true_index = np.fromiter((label_index[label] for label in y_true), dtype=np.int64, count=len(y_true))
+    pred_index = np.fromiter((label_index[label] for label in y_pred), dtype=np.int64, count=len(y_pred))
 
-
-def save_confusion_matrix(
-    cm: scipy.sparse.csr_matrix,
-    meta: t.Dict[str, t.Any],
-    output_dir: t.Union[str, Path],
-) -> None:
-    """
-    Save a sparse confusion matrix and its metadata to *output_dir*.
-
-    Writes two files:
-
-    - ``confusion_matrix.npz`` — the sparse matrix in SciPy's NPZ format.
-    - ``confusion_matrix_meta.json`` — JSON metadata (model_name, test_sample, label_order, …).
-
-    :param cm: Sparse confusion matrix to save.
-    :param meta: Metadata dict (must contain at minimum ``model_name``, ``label_order``,
-        ``matrix_shape``).
-    :param output_dir: Directory to write files into (created if absent).
-    """
-    output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    scipy.sparse.save_npz(str(output_dir / CM_MATRIX_FILENAME), cm.tocsr())
-    with open(output_dir / CM_META_FILENAME, "w") as fh:
-        json.dump(meta, fh, indent=2)
-
-
-def load_confusion_matrix(
-    source_dir: t.Union[str, Path],
-) -> t.Tuple[scipy.sparse.csr_matrix, t.Dict[str, t.Any]]:
-    """
-    Load a sparse confusion matrix and its metadata from *source_dir*.
-
-    :param source_dir: Directory containing ``confusion_matrix.npz`` and
-        ``confusion_matrix_meta.json``.
-    :returns: ``(cm, meta)`` tuple.
-    :raises FileNotFoundError: If either required file is absent.
-    """
-    source_dir = Path(source_dir)
-    matrix_path = source_dir / CM_MATRIX_FILENAME
-    meta_path = source_dir / CM_META_FILENAME
-
-    if not matrix_path.exists():
-        raise FileNotFoundError(f"Confusion matrix not found: {matrix_path}. Run the confusion-matrix step first.")
-    if not meta_path.exists():
-        raise FileNotFoundError(f"Confusion matrix metadata not found: {meta_path}.")
-
-    cm = scipy.sparse.load_npz(str(matrix_path)).tocsr()
-    with open(meta_path) as fh:
-        meta = json.load(fh)
-    return cm, meta
+    keys, counts = np.unique(true_index * n_labels + pred_index, return_counts=True)
+    rows, cols = np.divmod(keys, n_labels)
+    return scipy.sparse.csr_matrix((counts.astype(np.int64), (rows, cols)), shape=(n_labels, n_labels))
 
 
 def aggregate_confusion_matrices(
@@ -119,7 +71,9 @@ def aggregate_confusion_matrices(
     matrix's metadata to verify alignment before calling this function.
 
     :param cms: Non-empty list of sparse confusion matrices with identical shapes.
+
     :raises ValueError: If *cms* is empty or matrices have mismatched shapes.
+
     :returns: Summed CSR sparse matrix.
     """
     if not cms:

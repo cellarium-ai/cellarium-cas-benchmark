@@ -106,11 +106,16 @@ barcodes, crosswalk labels, and ontology terms; each rank keeps its own Cell Ont
 and score (repeated terms are not merged).
 
 Place this directory beside CAS, scTab, or Azimuth annotate directories for the
-same H5AD, then run::
+same H5AD, add a manifest row, then run::
+
+    # manifest.csv row
+    # scimilarity_1,/data/scimilarity_annotate_dir,/data/labelled.h5ad,scimilarity,dataset_1,donor_1,10x,cell,tissue_1
 
     cellarium-cas-benchmark all \
-        --annotate-dirs /data \
+        --manifest /data/manifest.csv \
         --output-dir /data/benchmark_results \
         --gt-label <ground_truth_obs_column> \
         --inferred-label cas_cell_type_name_1 \
+        --ontology-resource /data/ontology_resource.json \
+        --group-by model_name \
         --f-measure-top-k 4
