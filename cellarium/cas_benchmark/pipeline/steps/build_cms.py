@@ -55,6 +55,7 @@ def run_confusion_matrix_step(
         raise ValueError("f_measure_top_k must be at least 1.")
 
     output_dir_path = Path(output_dir).resolve()
+    logger.info("Starting confusion-matrix build: %d sample(s), top-k=%d.", len(manifest), f_measure_top_k)
     ontology_cache = io.load_ontology_cache_from_resource(Path(ontology_resource_path).resolve())
     label_order = list(ontology_cache.cl_names)
 

@@ -40,6 +40,7 @@ def run_aggregate_step(
     """
     group_by = io.validate_group_by(manifest, group_by)
     output_dir_path = Path(output_dir).resolve()
+    logger.info("Starting aggregation by %s.", list(group_by))
     k_raw_dirs = io.discover_k_dirs(output_dir_path, "cm_raw_k")
 
     if not k_raw_dirs:

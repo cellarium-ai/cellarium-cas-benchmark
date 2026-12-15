@@ -122,6 +122,7 @@ def run_f_measure_step(
     """
     group_by = io.validate_group_by(manifest, group_by, allow_empty=True)
     output_dir_path = Path(output_dir).resolve()
+    logger.info("Starting F-measure report (%s).", f"by {list(group_by)}" if group_by else "per sample")
     k_raw_dirs = io.discover_k_dirs(output_dir_path, "cm_raw_k")
     if not k_raw_dirs or 1 not in k_raw_dirs:
         raise FileNotFoundError(f"cm_raw_k1 not found in {output_dir_path}. Run the confusion-matrix step first.")
@@ -189,6 +190,7 @@ def run_hierarchical_f_measure_step(
     """
     group_by = io.validate_group_by(manifest, group_by, allow_empty=True)
     output_dir_path = Path(output_dir).resolve()
+    logger.info("Starting hierarchical F-measure report (%s).", f"by {list(group_by)}" if group_by else "per sample")
     cm_raw_k1 = io.cm_raw_k_dir(output_dir_path, 1)
     if not cm_raw_k1.exists():
         raise FileNotFoundError(
