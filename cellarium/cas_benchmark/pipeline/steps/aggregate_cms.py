@@ -96,11 +96,11 @@ def _aggregate_cm_tree(
         if group_name in seen_slugs and seen_slugs[group_name] != group_key:
             raise ValueError(
                 f"Group values collide after filesystem sanitization: {seen_slugs[group_name]} and {group_key}. "
-                "Rename one of the values or add another grouping column."
+                "RenameA one of the values or add another grouping column."
             )
         seen_slugs[group_name] = group_key
 
-        agg_cm, agg_meta, group_values = _aggregate_group(
+        agg_cm, agg_meta = _aggregate_group(
             rows=rows,
             raw_dir=raw_dir,
             group_key=group_key,
@@ -108,12 +108,6 @@ def _aggregate_cm_tree(
         )
         group_dir = io.cm_aggregate_group_dir(output_dir, k, group_by_name, group_name)
         io.save_confusion_matrix(agg_cm, agg_meta, group_dir)
-        logger.info(
-            "Saved aggregated CM for group %s (%d samples) -> %s",
-            group_values,
-            agg_meta["n_samples_aggregated"],
-            group_dir,
-        )
 
     return len(groups)
 
@@ -124,7 +118,7 @@ def _aggregate_group(
     raw_dir: Path,
     group_key: tuple[Any, ...],
     group_by: tuple[str, ...],
-) -> tuple[scipy.sparse.csr_matrix, dict[str, Any], dict[str, Any]]:
+) -> tuple[scipy.sparse.csr_matrix, dict[str, Any]]:
     """
     Load, validate, and aggregate the confusion matrices of one manifest group.
 
@@ -136,7 +130,7 @@ def _aggregate_group(
     :raises FileNotFoundError: If a sample artifact is missing.
     :raises ValueError: If the group's matrices disagree in shape or label order.
 
-    :returns: Aggregated matrix, its metadata, and the group's values keyed by grouping column.
+    :returns: Aggregated matrix and its metadata.
     """
     cms, metas, records = _load_group_entries(rows=rows, raw_dir=raw_dir)
     _validate_group_entries(group_key=group_key, metas=metas)
@@ -149,7 +143,7 @@ def _aggregate_group(
         records=records,
         agg_cm=agg_cm,
     )
-    return agg_cm, agg_meta, group_values
+    return agg_cm, agg_meta
 
 
 def _load_group_entries(

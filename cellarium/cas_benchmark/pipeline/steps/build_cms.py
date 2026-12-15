@@ -55,7 +55,6 @@ def run_confusion_matrix_step(
         raise ValueError("f_measure_top_k must be at least 1.")
 
     output_dir_path = Path(output_dir).resolve()
-    logger.info("Starting confusion-matrix build: %d sample(s), top-k=%d.", len(manifest), f_measure_top_k)
     ontology_cache = io.load_ontology_cache_from_resource(Path(ontology_resource_path).resolve())
     label_order = list(ontology_cache.cl_names)
 
@@ -69,8 +68,9 @@ def run_confusion_matrix_step(
     worker_count = _resolve_worker_count(max_workers=max_workers, n_samples=len(records))
     manifest_columns = tuple(manifest.columns)
     logger.info(
-        "Building confusion matrices for %d manifest sample(s) using %d worker(s).",
+        "Building confusion matrices: %d samples, top-k=%d, %d workers.",
         len(records),
+        f_measure_top_k,
         worker_count,
     )
 
@@ -101,7 +101,7 @@ def run_confusion_matrix_step(
             for future in as_completed(futures):
                 future.result()
 
-    logger.info("Saved %d confusion matrix(es) -> %s", len(manifest), k_cm_dirs[1])
+    logger.info("Confusion matrices ready for %d samples (top-k=%d) in %s", len(records), f_measure_top_k, output_dir_path)
 
 
 def _resolve_worker_count(*, max_workers: int | None, n_samples: int) -> int:
@@ -151,9 +151,7 @@ def _process_manifest_record(
     annotate_dir = Path(record["annotate_dir"])
     sample_id = str(record["sample_id"])
     if all((cm_dir / io.safe_dirname(sample_id) / io.CM_META_FILENAME).exists() for cm_dir in k_cm_dirs.values()):
-        logger.info("Skipping sample '%s': confusion matrices already exist.", sample_id)
         return
-    logger.info("Processing sample '%s' from %s", sample_id, annotate_dir)
 
     y_true, y_pred, labels_df, missing = io.load_sample_data(
         annotate_dir=annotate_dir,
@@ -274,4 +272,3 @@ def _build_sample_matrices(
                 meta_base["n_cells_total"],
                 sample_cm_dir / io.MISSING_PREDICTIONS_FILENAME,
             )
-        logger.info("Saved k=%d confusion matrix (%d x %d) -> %s", k, cm.shape[0], cm.shape[1], sample_cm_dir)
