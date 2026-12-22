@@ -254,6 +254,48 @@ def hierarchical_command(
     click.echo(f"Wrote hierarchical F-measure -> {path}")
 
 
+def _bootstrap_options(command):
+    command = click.option("--bootstrap-group-by", default="model_name,dataset_id,donor_id", show_default=True)(command)
+    command = click.option("--bootstrap-resample-by", default="dataset_id,donor_id", show_default=True)(command)
+    command = click.option("--bootstrap-n-resamples", default=10_000, type=click.IntRange(min=2))(command)
+    command = click.option("--bootstrap-confidence-level", default=0.95, type=float)(command)
+    return click.option("--bootstrap-seed", default=42, type=click.IntRange(min=0))(command)
+
+
+def _columns(spec: str, /) -> tuple[str, ...]:
+    return tuple(column.strip() for column in spec.split(","))
+
+
+@benchmark_group.command("bootstrap")
+@_output_dir_option
+@_ontology_resource_option
+@_bootstrap_options
+def bootstrap_command(
+    output_dir,
+    ontology_resource,
+    bootstrap_group_by,
+    bootstrap_resample_by,
+    bootstrap_n_resamples,
+    bootstrap_confidence_level,
+    bootstrap_seed,
+):
+    """Bootstrap existing, unpacked group matrices without rebuilding predictions."""
+    from cellarium.cas_benchmark.pipeline import run_bootstrap_step
+
+    try:
+        run_bootstrap_step(
+            output_dir=output_dir,
+            ontology_resource_path=ontology_resource,
+            group_by=_columns(bootstrap_group_by),
+            resample_by=_columns(bootstrap_resample_by),
+            n_resamples=bootstrap_n_resamples,
+            confidence_level=bootstrap_confidence_level,
+            seed=bootstrap_seed,
+        )
+    except (ValueError, FileNotFoundError) as exc:
+        raise click.UsageError(str(exc)) from exc
+
+
 @benchmark_group.command("all")
 @_manifest_option
 @_output_dir_option
@@ -263,6 +305,8 @@ def hierarchical_command(
 @_group_by_list_option
 @_f_measure_top_k_option
 @_max_workers_option
+@click.option("--bootstrap", is_flag=True, help="Bootstrap a grouping included in --group-by-list.")
+@_bootstrap_options
 def all_command(
     manifest: str,
     output_dir: str,
@@ -272,6 +316,12 @@ def all_command(
     group_by_list: tuple[str, ...],
     f_measure_top_k: int,
     max_workers: int | None,
+    bootstrap: bool,
+    bootstrap_group_by: str,
+    bootstrap_resample_by: str,
+    bootstrap_n_resamples: int,
+    bootstrap_confidence_level: float,
+    bootstrap_seed: int,
 ) -> None:
     """Run the full benchmark pipeline in one command.
 
@@ -280,7 +330,7 @@ def all_command(
     from cellarium.cas_benchmark import io
     from cellarium.cas_benchmark.pipeline import run_all_steps
 
-    groupings = [tuple(column.strip() for column in spec.split(",")) for spec in group_by_list]
+    groupings = [_columns(spec) for spec in group_by_list]
 
     try:
         run_all_steps(
@@ -292,6 +342,11 @@ def all_command(
             group_by_list=groupings,
             f_measure_top_k=f_measure_top_k,
             max_workers=max_workers,
+            bootstrap_group_by=_columns(bootstrap_group_by) if bootstrap else None,
+            bootstrap_resample_by=_columns(bootstrap_resample_by),
+            bootstrap_n_resamples=bootstrap_n_resamples,
+            bootstrap_confidence_level=bootstrap_confidence_level,
+            bootstrap_seed=bootstrap_seed,
         )
     except (ValueError, FileNotFoundError) as exc:
         raise click.UsageError(str(exc)) from exc

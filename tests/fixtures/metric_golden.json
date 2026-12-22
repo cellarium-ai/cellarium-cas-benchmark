@@ -1,0 +1,2204 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "f1_macro": 1.0,
+    "f1_micro": 1.0,
+    "f1_weighted": 1.0,
+    "fn": 0.0,
+    "fp": 0.0,
+    "precision_macro": 1.0,
+    "precision_micro": 1.0,
+    "precision_weighted": 1.0,
+    "recall_macro": 1.0,
+    "recall_micro": 1.0,
+    "recall_weighted": 1.0,
+    "tp": 9.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     1,
+     2,
+     3
+    ],
+    "data": [
+     3.0,
+     3.0,
+     3.0
+    ],
+    "rows": [
+     1,
+     2,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "perfect__flat__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 1.0,
+    "f1_micro": 1.0,
+    "f1_weighted": 1.0,
+    "fn": 0.0,
+    "fp": 0.0,
+    "precision_macro": 1.0,
+    "precision_micro": 1.0,
+    "precision_weighted": 1.0,
+    "recall_macro": 1.0,
+    "recall_micro": 1.0,
+    "recall_weighted": 1.0,
+    "tp": 9.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     1,
+     2,
+     3
+    ],
+    "data": [
+     3.0,
+     3.0,
+     3.0
+    ],
+    "rows": [
+     1,
+     2,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "perfect__flat__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 1.0,
+    "h_f1_micro": 1.0,
+    "h_f1_weighted": 1.0,
+    "h_fn": 0.0,
+    "h_fp": 0.0,
+    "h_precision_macro": 1.0,
+    "h_precision_micro": 1.0,
+    "h_precision_weighted": 1.0,
+    "h_recall_macro": 1.0,
+    "h_recall_micro": 1.0,
+    "h_recall_weighted": 1.0,
+    "h_tp": 21.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     1,
+     2,
+     3
+    ],
+    "data": [
+     3.0,
+     3.0,
+     3.0
+    ],
+    "rows": [
+     1,
+     2,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "perfect__hierarchical__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 1.0,
+    "h_f1_micro": 1.0,
+    "h_f1_weighted": 1.0,
+    "h_fn": 0.0,
+    "h_fp": 0.0,
+    "h_precision_macro": 1.0,
+    "h_precision_micro": 1.0,
+    "h_precision_weighted": 1.0,
+    "h_recall_macro": 1.0,
+    "h_recall_micro": 1.0,
+    "h_recall_weighted": 1.0,
+    "h_tp": 21.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     1,
+     2,
+     3
+    ],
+    "data": [
+     3.0,
+     3.0,
+     3.0
+    ],
+    "rows": [
+     1,
+     2,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "perfect__hierarchical__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 0.0,
+    "f1_micro": 0.0,
+    "f1_weighted": 0.0,
+    "fn": 4.0,
+    "fp": 4.0,
+    "precision_macro": 0.0,
+    "precision_micro": 0.0,
+    "precision_weighted": 0.0,
+    "recall_macro": 0.0,
+    "recall_micro": 0.0,
+    "recall_weighted": 0.0,
+    "tp": 0.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     2,
+     1
+    ],
+    "data": [
+     2.0,
+     2.0
+    ],
+    "rows": [
+     1,
+     2
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "all_wrong__flat__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 1.0,
+    "f1_micro": 1.0,
+    "f1_weighted": 1.0,
+    "fn": 4.0,
+    "fp": 4.0,
+    "precision_macro": 0.0,
+    "precision_micro": 0.0,
+    "precision_weighted": 0.0,
+    "recall_macro": 0.0,
+    "recall_micro": 0.0,
+    "recall_weighted": 0.0,
+    "tp": 0.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     2,
+     1
+    ],
+    "data": [
+     2.0,
+     2.0
+    ],
+    "rows": [
+     1,
+     2
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "all_wrong__flat__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 0.3333333333333333,
+    "h_f1_micro": 0.5,
+    "h_f1_weighted": 0.5,
+    "h_fn": 4.0,
+    "h_fp": 4.0,
+    "h_precision_macro": 0.3333333333333333,
+    "h_precision_micro": 0.5,
+    "h_precision_weighted": 0.5,
+    "h_recall_macro": 0.3333333333333333,
+    "h_recall_micro": 0.5,
+    "h_recall_weighted": 0.5,
+    "h_tp": 4.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     2,
+     1
+    ],
+    "data": [
+     2.0,
+     2.0
+    ],
+    "rows": [
+     1,
+     2
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "all_wrong__hierarchical__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 1.0,
+    "h_f1_micro": 0.5,
+    "h_f1_weighted": 1.0,
+    "h_fn": 4.0,
+    "h_fp": 4.0,
+    "h_precision_macro": 0.3333333333333333,
+    "h_precision_micro": 0.5,
+    "h_precision_weighted": 0.5,
+    "h_recall_macro": 0.3333333333333333,
+    "h_recall_micro": 0.5,
+    "h_recall_weighted": 0.5,
+    "h_tp": 4.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     2,
+     1
+    ],
+    "data": [
+     2.0,
+     2.0
+    ],
+    "rows": [
+     1,
+     2
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "all_wrong__hierarchical__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 0.4,
+    "f1_micro": 0.6666666666666666,
+    "f1_weighted": 0.8000000000000002,
+    "fn": 1.0,
+    "fp": 1.0,
+    "precision_macro": 0.5,
+    "precision_micro": 0.6666666666666666,
+    "precision_weighted": 1.0,
+    "recall_macro": 0.3333333333333333,
+    "recall_micro": 0.6666666666666666,
+    "recall_weighted": 0.6666666666666666,
+    "tp": 2.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     1,
+     3
+    ],
+    "data": [
+     2.0,
+     1.0
+    ],
+    "rows": [
+     1,
+     1
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "predicted_only_label__flat__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 0.4,
+    "f1_micro": 0.6666666666666666,
+    "f1_weighted": 0.8000000000000002,
+    "fn": 1.0,
+    "fp": 1.0,
+    "precision_macro": 0.5,
+    "precision_micro": 0.6666666666666666,
+    "precision_weighted": 1.0,
+    "recall_macro": 0.8333333333333333,
+    "recall_micro": 0.6666666666666666,
+    "recall_weighted": 0.6666666666666666,
+    "tp": 2.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     1,
+     3
+    ],
+    "data": [
+     2.0,
+     1.0
+    ],
+    "rows": [
+     1,
+     1
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "predicted_only_label__flat__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "f1_macro": "NaN",
+    "f1_micro": 0.6666666666666666,
+    "f1_weighted": "NaN",
+    "fn": 1.0,
+    "fp": 1.0,
+    "precision_macro": 0.5,
+    "precision_micro": 0.6666666666666666,
+    "precision_weighted": 1.0,
+    "recall_macro": "NaN",
+    "recall_micro": 0.6666666666666666,
+    "recall_weighted": "NaN",
+    "tp": 2.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     1,
+     3
+    ],
+    "data": [
+     2.0,
+     1.0
+    ],
+    "rows": [
+     1,
+     1
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "predicted_only_label__flat__zd_nan",
+   "zero_division": "nan"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 0.9,
+    "h_f1_micro": 0.7692307692307692,
+    "h_f1_weighted": 0.9,
+    "h_fn": 1.0,
+    "h_fp": 2.0,
+    "h_precision_macro": 1.0,
+    "h_precision_micro": 0.7142857142857143,
+    "h_precision_weighted": 1.0,
+    "h_recall_macro": 0.8333333333333333,
+    "h_recall_micro": 0.8333333333333334,
+    "h_recall_weighted": 0.8333333333333334,
+    "h_tp": 5.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     1,
+     3
+    ],
+    "data": [
+     2.0,
+     1.0
+    ],
+    "rows": [
+     1,
+     1
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "predicted_only_label__hierarchical__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 0.9,
+    "h_f1_micro": 0.7692307692307692,
+    "h_f1_weighted": 0.9,
+    "h_fn": 1.0,
+    "h_fp": 2.0,
+    "h_precision_macro": 1.0,
+    "h_precision_micro": 0.7142857142857143,
+    "h_precision_weighted": 1.0,
+    "h_recall_macro": 0.8333333333333333,
+    "h_recall_micro": 0.8333333333333334,
+    "h_recall_weighted": 0.8333333333333334,
+    "h_tp": 5.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     1,
+     3
+    ],
+    "data": [
+     2.0,
+     1.0
+    ],
+    "rows": [
+     1,
+     1
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "predicted_only_label__hierarchical__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 0.9,
+    "h_f1_micro": 0.7692307692307692,
+    "h_f1_weighted": 0.9,
+    "h_fn": 1.0,
+    "h_fp": 2.0,
+    "h_precision_macro": 1.0,
+    "h_precision_micro": 0.7142857142857143,
+    "h_precision_weighted": 1.0,
+    "h_recall_macro": 0.8333333333333333,
+    "h_recall_micro": 0.8333333333333334,
+    "h_recall_weighted": 0.8333333333333334,
+    "h_tp": 5.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     1,
+     3
+    ],
+    "data": [
+     2.0,
+     1.0
+    ],
+    "rows": [
+     1,
+     1
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "predicted_only_label__hierarchical__zd_nan",
+   "zero_division": "nan"
+  },
+  {
+   "expected": {
+    "f1_macro": 0.4,
+    "f1_micro": 0.6666666666666666,
+    "f1_weighted": 0.5333333333333333,
+    "fn": 1.0,
+    "fp": 1.0,
+    "precision_macro": 0.3333333333333333,
+    "precision_micro": 0.6666666666666666,
+    "precision_weighted": 0.4444444444444444,
+    "recall_macro": 0.5,
+    "recall_micro": 0.6666666666666666,
+    "recall_weighted": 0.6666666666666666,
+    "tp": 2.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     1,
+     1
+    ],
+    "data": [
+     2.0,
+     1.0
+    ],
+    "rows": [
+     1,
+     2
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "truth_only_label__flat__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 0.4,
+    "f1_micro": 0.6666666666666666,
+    "f1_weighted": 0.5333333333333333,
+    "fn": 1.0,
+    "fp": 1.0,
+    "precision_macro": 0.8333333333333333,
+    "precision_micro": 0.6666666666666666,
+    "precision_weighted": 0.7777777777777777,
+    "recall_macro": 0.5,
+    "recall_micro": 0.6666666666666666,
+    "recall_weighted": 0.6666666666666666,
+    "tp": 2.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     1,
+     1
+    ],
+    "data": [
+     2.0,
+     1.0
+    ],
+    "rows": [
+     1,
+     2
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "truth_only_label__flat__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 0.6,
+    "h_f1_micro": 0.8333333333333334,
+    "h_f1_weighted": 0.7666666666666666,
+    "h_fn": 1.0,
+    "h_fp": 1.0,
+    "h_precision_macro": 0.5555555555555555,
+    "h_precision_micro": 0.8333333333333334,
+    "h_precision_weighted": 0.7222222222222222,
+    "h_recall_macro": 0.6666666666666666,
+    "h_recall_micro": 0.8333333333333334,
+    "h_recall_weighted": 0.8333333333333334,
+    "h_tp": 5.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     1,
+     1
+    ],
+    "data": [
+     2.0,
+     1.0
+    ],
+    "rows": [
+     1,
+     2
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "truth_only_label__hierarchical__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 0.6,
+    "h_f1_micro": 0.8333333333333334,
+    "h_f1_weighted": 0.7666666666666666,
+    "h_fn": 1.0,
+    "h_fp": 1.0,
+    "h_precision_macro": 0.8888888888888888,
+    "h_precision_micro": 0.8333333333333334,
+    "h_precision_weighted": 0.8888888888888888,
+    "h_recall_macro": 0.6666666666666666,
+    "h_recall_micro": 0.8333333333333334,
+    "h_recall_weighted": 0.8333333333333334,
+    "h_tp": 5.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     1,
+     1
+    ],
+    "data": [
+     2.0,
+     1.0
+    ],
+    "rows": [
+     1,
+     2
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "truth_only_label__hierarchical__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 0.0,
+    "f1_micro": 0.0,
+    "f1_weighted": 0.0,
+    "fn": 0.0,
+    "fp": 0.0,
+    "precision_macro": 0.0,
+    "precision_micro": 0.0,
+    "precision_weighted": 0.0,
+    "recall_macro": 0.0,
+    "recall_micro": 0.0,
+    "recall_weighted": 0.0,
+    "tp": 0.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [],
+    "data": [],
+    "rows": [],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "empty__flat__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 1.0,
+    "f1_micro": 1.0,
+    "f1_weighted": 1.0,
+    "fn": 0.0,
+    "fp": 0.0,
+    "precision_macro": 1.0,
+    "precision_micro": 1.0,
+    "precision_weighted": 1.0,
+    "recall_macro": 1.0,
+    "recall_micro": 1.0,
+    "recall_weighted": 1.0,
+    "tp": 0.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [],
+    "data": [],
+    "rows": [],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "empty__flat__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 0.0,
+    "h_f1_micro": 0.0,
+    "h_f1_weighted": 0.0,
+    "h_fn": 0.0,
+    "h_fp": 0.0,
+    "h_precision_macro": 0.0,
+    "h_precision_micro": 0.0,
+    "h_precision_weighted": 0.0,
+    "h_recall_macro": 0.0,
+    "h_recall_micro": 0.0,
+    "h_recall_weighted": 0.0,
+    "h_tp": 0.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [],
+    "data": [],
+    "rows": [],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "empty__hierarchical__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 1.0,
+    "h_f1_micro": 1.0,
+    "h_f1_weighted": 1.0,
+    "h_fn": 0.0,
+    "h_fp": 0.0,
+    "h_precision_macro": 1.0,
+    "h_precision_micro": 1.0,
+    "h_precision_weighted": 1.0,
+    "h_recall_macro": 1.0,
+    "h_recall_micro": 1.0,
+    "h_recall_weighted": 1.0,
+    "h_tp": 0.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [],
+    "data": [],
+    "rows": [],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "empty__hierarchical__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 0.0,
+    "f1_micro": 0.0,
+    "f1_weighted": 0.0,
+    "fn": 1.0,
+    "fp": 1.0,
+    "precision_macro": 0.0,
+    "precision_micro": 0.0,
+    "precision_weighted": 0.0,
+    "recall_macro": 0.0,
+    "recall_micro": 0.0,
+    "recall_weighted": 0.0,
+    "tp": 0.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     2
+    ],
+    "data": [
+     1.0
+    ],
+    "rows": [
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "single_cell__flat__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 0.0,
+    "f1_micro": 1.0,
+    "f1_weighted": 0.0,
+    "fn": 1.0,
+    "fp": 1.0,
+    "precision_macro": 0.5,
+    "precision_micro": 0.0,
+    "precision_weighted": 1.0,
+    "recall_macro": 0.5,
+    "recall_micro": 0.0,
+    "recall_weighted": 0.0,
+    "tp": 0.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     2
+    ],
+    "data": [
+     1.0
+    ],
+    "rows": [
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "single_cell__flat__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 0.6666666666666666,
+    "h_f1_micro": 0.8,
+    "h_f1_weighted": 0.6666666666666666,
+    "h_fn": 1.0,
+    "h_fp": 0.0,
+    "h_precision_macro": 0.6666666666666666,
+    "h_precision_micro": 1.0,
+    "h_precision_weighted": 0.6666666666666666,
+    "h_recall_macro": 0.6666666666666666,
+    "h_recall_micro": 0.6666666666666666,
+    "h_recall_weighted": 0.6666666666666666,
+    "h_tp": 2.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     2
+    ],
+    "data": [
+     1.0
+    ],
+    "rows": [
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "single_cell__hierarchical__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 0.6666666666666666,
+    "h_f1_micro": 0.8,
+    "h_f1_weighted": 0.6666666666666666,
+    "h_fn": 1.0,
+    "h_fp": 0.0,
+    "h_precision_macro": 1.0,
+    "h_precision_micro": 1.0,
+    "h_precision_weighted": 1.0,
+    "h_recall_macro": 0.6666666666666666,
+    "h_recall_micro": 0.6666666666666666,
+    "h_recall_weighted": 0.6666666666666666,
+    "h_tp": 2.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     2
+    ],
+    "data": [
+     1.0
+    ],
+    "rows": [
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "single_cell__hierarchical__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 0.8572193245114137,
+    "f1_micro": 0.8673469387755102,
+    "f1_weighted": 0.8732483141039669,
+    "fn": 13.0,
+    "fp": 13.0,
+    "precision_macro": 0.8521825396825398,
+    "precision_micro": 0.8673469387755102,
+    "precision_weighted": 0.9012390670553936,
+    "recall_macro": 0.8916158599809216,
+    "recall_micro": 0.8673469387755102,
+    "recall_weighted": 0.8673469387755102,
+    "tp": 85.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     0,
+     1,
+     1,
+     3,
+     1,
+     2,
+     3
+    ],
+    "data": [
+     40.0,
+     7.0,
+     25.0,
+     2.0,
+     4.0,
+     15.0,
+     5.0
+    ],
+    "rows": [
+     0,
+     0,
+     1,
+     1,
+     2,
+     2,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "integer_mixed__flat__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 0.8572193245114137,
+    "f1_micro": 0.8673469387755102,
+    "f1_weighted": 0.8732483141039669,
+    "fn": 13.0,
+    "fp": 13.0,
+    "precision_macro": 0.8521825396825398,
+    "precision_micro": 0.8673469387755102,
+    "precision_weighted": 0.9012390670553936,
+    "recall_macro": 0.8916158599809216,
+    "recall_micro": 0.8673469387755102,
+    "recall_weighted": 0.8673469387755102,
+    "tp": 85.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     0,
+     1,
+     1,
+     3,
+     1,
+     2,
+     3
+    ],
+    "data": [
+     40.0,
+     7.0,
+     25.0,
+     2.0,
+     4.0,
+     15.0,
+     5.0
+    ],
+    "rows": [
+     0,
+     0,
+     1,
+     1,
+     2,
+     2,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "integer_mixed__flat__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 0.8741373360938578,
+    "h_f1_micro": 0.9337539432176657,
+    "h_f1_weighted": 0.9380831383936973,
+    "h_fn": 6.0,
+    "h_fp": 15.0,
+    "h_precision_macro": 0.829455266955267,
+    "h_precision_micro": 0.9079754601226994,
+    "h_precision_weighted": 0.9229844830494182,
+    "h_recall_macro": 0.9398148148148149,
+    "h_recall_micro": 0.961038961038961,
+    "h_recall_weighted": 0.961038961038961,
+    "h_tp": 148.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     0,
+     1,
+     1,
+     3,
+     1,
+     2,
+     3
+    ],
+    "data": [
+     40.0,
+     7.0,
+     25.0,
+     2.0,
+     4.0,
+     15.0,
+     5.0
+    ],
+    "rows": [
+     0,
+     0,
+     1,
+     1,
+     2,
+     2,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "integer_mixed__hierarchical__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 0.8741373360938578,
+    "h_f1_micro": 0.9337539432176657,
+    "h_f1_weighted": 0.9380831383936973,
+    "h_fn": 6.0,
+    "h_fp": 15.0,
+    "h_precision_macro": 0.829455266955267,
+    "h_precision_micro": 0.9079754601226994,
+    "h_precision_weighted": 0.9229844830494182,
+    "h_recall_macro": 0.9398148148148149,
+    "h_recall_micro": 0.961038961038961,
+    "h_recall_weighted": 0.961038961038961,
+    "h_tp": 148.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     0,
+     1,
+     1,
+     3,
+     1,
+     2,
+     3
+    ],
+    "data": [
+     40.0,
+     7.0,
+     25.0,
+     2.0,
+     4.0,
+     15.0,
+     5.0
+    ],
+    "rows": [
+     0,
+     0,
+     1,
+     1,
+     2,
+     2,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "integer_mixed__hierarchical__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 1.0,
+    "f1_micro": 1.0,
+    "f1_weighted": 1.0,
+    "fn": 0.0,
+    "fp": 0.0,
+    "precision_macro": 1.0,
+    "precision_micro": 1.0,
+    "precision_weighted": 1.0,
+    "recall_macro": 1.0,
+    "recall_micro": 1.0,
+    "recall_weighted": 1.0,
+    "tp": 1.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     1,
+     2
+    ],
+    "data": [
+     1.5,
+     0.5
+    ],
+    "rows": [
+     1,
+     2
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "fractional_diagonal__flat__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 1.0,
+    "f1_micro": 1.0,
+    "f1_weighted": 1.0,
+    "fn": 0.0,
+    "fp": 0.0,
+    "precision_macro": 1.0,
+    "precision_micro": 1.0,
+    "precision_weighted": 1.0,
+    "recall_macro": 1.0,
+    "recall_micro": 1.0,
+    "recall_weighted": 1.0,
+    "tp": 1.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     1,
+     2
+    ],
+    "data": [
+     1.5,
+     0.5
+    ],
+    "rows": [
+     1,
+     2
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "fractional_diagonal__flat__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 1.0,
+    "h_f1_micro": 1.0,
+    "h_f1_weighted": 1.0,
+    "h_fn": 0.0,
+    "h_fp": 0.0,
+    "h_precision_macro": 1.0,
+    "h_precision_micro": 1.0,
+    "h_precision_weighted": 1.0,
+    "h_recall_macro": 1.0,
+    "h_recall_micro": 1.0,
+    "h_recall_weighted": 1.0,
+    "h_tp": 4.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     1,
+     2
+    ],
+    "data": [
+     1.5,
+     0.5
+    ],
+    "rows": [
+     1,
+     2
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "fractional_diagonal__hierarchical__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 1.0,
+    "h_f1_micro": 1.0,
+    "h_f1_weighted": 1.0,
+    "h_fn": 0.0,
+    "h_fp": 0.0,
+    "h_precision_macro": 1.0,
+    "h_precision_micro": 1.0,
+    "h_precision_weighted": 1.0,
+    "h_recall_macro": 1.0,
+    "h_recall_micro": 1.0,
+    "h_recall_weighted": 1.0,
+    "h_tp": 4.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     1,
+     2
+    ],
+    "data": [
+     1.5,
+     0.5
+    ],
+    "rows": [
+     1,
+     2
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "fractional_diagonal__hierarchical__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 0.7333333333333334,
+    "f1_micro": 0.75,
+    "f1_weighted": 0.7666666666666667,
+    "fn": 1.0,
+    "fp": 1.0,
+    "precision_macro": 0.75,
+    "precision_micro": 0.75,
+    "precision_weighted": 0.875,
+    "recall_macro": 0.8333333333333333,
+    "recall_micro": 0.75,
+    "recall_weighted": 0.75,
+    "tp": 3.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     0,
+     1,
+     1,
+     2,
+     2,
+     3
+    ],
+    "data": [
+     2.5,
+     0.75,
+     1.75,
+     0.5,
+     0.125,
+     0.25
+    ],
+    "rows": [
+     0,
+     0,
+     1,
+     2,
+     3,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "fractional_mixed__flat__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 0.7333333333333334,
+    "f1_micro": 0.75,
+    "f1_weighted": 0.7666666666666667,
+    "fn": 1.0,
+    "fp": 1.0,
+    "precision_macro": 0.75,
+    "precision_micro": 0.75,
+    "precision_weighted": 0.875,
+    "recall_macro": 0.8333333333333333,
+    "recall_micro": 0.75,
+    "recall_weighted": 0.75,
+    "tp": 3.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     0,
+     1,
+     1,
+     2,
+     2,
+     3
+    ],
+    "data": [
+     2.5,
+     0.75,
+     1.75,
+     0.5,
+     0.125,
+     0.25
+    ],
+    "rows": [
+     0,
+     0,
+     1,
+     2,
+     3,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "fractional_mixed__flat__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 0.7333333333333334,
+    "f1_micro": 0.75,
+    "f1_weighted": 0.7666666666666667,
+    "fn": 1.0,
+    "fp": 1.0,
+    "precision_macro": 0.75,
+    "precision_micro": 0.75,
+    "precision_weighted": 0.875,
+    "recall_macro": 0.8333333333333333,
+    "recall_micro": 0.75,
+    "recall_weighted": 0.75,
+    "tp": 3.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     0,
+     1,
+     1,
+     2,
+     2,
+     3
+    ],
+    "data": [
+     2.5,
+     0.75,
+     1.75,
+     0.5,
+     0.125,
+     0.25
+    ],
+    "rows": [
+     0,
+     0,
+     1,
+     2,
+     3,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "fractional_mixed__flat__zd_nan",
+   "zero_division": "nan"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 0.9058823529411764,
+    "h_f1_micro": 0.9523809523809524,
+    "h_f1_weighted": 0.9567522783761393,
+    "h_fn": 0.0,
+    "h_fp": 0.0,
+    "h_precision_macro": 0.925,
+    "h_precision_micro": 0.9210526315789473,
+    "h_precision_weighted": 0.9408450704225352,
+    "h_recall_macro": 0.9166666666666666,
+    "h_recall_micro": 0.9859154929577465,
+    "h_recall_weighted": 0.9859154929577465,
+    "h_tp": 8.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     0,
+     1,
+     1,
+     2,
+     2,
+     3
+    ],
+    "data": [
+     2.5,
+     0.75,
+     1.75,
+     0.5,
+     0.125,
+     0.25
+    ],
+    "rows": [
+     0,
+     0,
+     1,
+     2,
+     3,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "fractional_mixed__hierarchical__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 0.9058823529411764,
+    "h_f1_micro": 0.9523809523809524,
+    "h_f1_weighted": 0.9567522783761393,
+    "h_fn": 0.0,
+    "h_fp": 0.0,
+    "h_precision_macro": 0.925,
+    "h_precision_micro": 0.9210526315789473,
+    "h_precision_weighted": 0.9408450704225352,
+    "h_recall_macro": 0.9166666666666666,
+    "h_recall_micro": 0.9859154929577465,
+    "h_recall_weighted": 0.9859154929577465,
+    "h_tp": 8.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     0,
+     1,
+     1,
+     2,
+     2,
+     3
+    ],
+    "data": [
+     2.5,
+     0.75,
+     1.75,
+     0.5,
+     0.125,
+     0.25
+    ],
+    "rows": [
+     0,
+     0,
+     1,
+     2,
+     3,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "fractional_mixed__hierarchical__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 0.9058823529411764,
+    "h_f1_micro": 0.9523809523809524,
+    "h_f1_weighted": 0.9567522783761393,
+    "h_fn": 0.0,
+    "h_fp": 0.0,
+    "h_precision_macro": 0.925,
+    "h_precision_micro": 0.9210526315789473,
+    "h_precision_weighted": 0.9408450704225352,
+    "h_recall_macro": 0.9166666666666666,
+    "h_recall_micro": 0.9859154929577465,
+    "h_recall_weighted": 0.9859154929577465,
+    "h_tp": 8.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     0,
+     1,
+     1,
+     2,
+     2,
+     3
+    ],
+    "data": [
+     2.5,
+     0.75,
+     1.75,
+     0.5,
+     0.125,
+     0.25
+    ],
+    "rows": [
+     0,
+     0,
+     1,
+     2,
+     3,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "fractional_mixed__hierarchical__zd_nan",
+   "zero_division": "nan"
+  },
+  {
+   "expected": {
+    "f1_macro": 0.29183281511094183,
+    "f1_micro": 0.28865979381443296,
+    "f1_weighted": 0.2800777344490215,
+    "fn": 138.0,
+    "fp": 138.0,
+    "precision_macro": 0.29392616839425345,
+    "precision_micro": 0.28865979381443296,
+    "precision_weighted": 0.2998239604951603,
+    "recall_macro": 0.31867518865469685,
+    "recall_micro": 0.28865979381443296,
+    "recall_weighted": 0.28865979381443296,
+    "tp": 56.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     0,
+     1,
+     3,
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3
+    ],
+    "data": [
+     21.0,
+     4.0,
+     15.0,
+     9.0,
+     11.0,
+     1.0,
+     9.0,
+     16.0,
+     8.0,
+     20.0,
+     19.0,
+     17.0,
+     22.0,
+     18.0,
+     4.0
+    ],
+    "rows": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "random_integer__flat__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 0.29183281511094183,
+    "f1_micro": 0.28865979381443296,
+    "f1_weighted": 0.2800777344490215,
+    "fn": 138.0,
+    "fp": 138.0,
+    "precision_macro": 0.29392616839425345,
+    "precision_micro": 0.28865979381443296,
+    "precision_weighted": 0.2998239604951603,
+    "recall_macro": 0.31867518865469685,
+    "recall_micro": 0.28865979381443296,
+    "recall_weighted": 0.28865979381443296,
+    "tp": 56.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     0,
+     1,
+     3,
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3
+    ],
+    "data": [
+     21.0,
+     4.0,
+     15.0,
+     9.0,
+     11.0,
+     1.0,
+     9.0,
+     16.0,
+     8.0,
+     20.0,
+     19.0,
+     17.0,
+     22.0,
+     18.0,
+     4.0
+    ],
+    "rows": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "random_integer__flat__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 0.4870899470899471,
+    "h_f1_micro": 0.6914212548015365,
+    "h_f1_weighted": 0.683023505517393,
+    "h_fn": 139.0,
+    "h_fp": 102.0,
+    "h_precision_macro": 0.5097132882511408,
+    "h_precision_micro": 0.7258064516129032,
+    "h_precision_weighted": 0.7199958705797763,
+    "h_recall_macro": 0.48104398025735945,
+    "h_recall_micro": 0.6601466992665037,
+    "h_recall_weighted": 0.6601466992665037,
+    "h_tp": 270.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     0,
+     1,
+     3,
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3
+    ],
+    "data": [
+     21.0,
+     4.0,
+     15.0,
+     9.0,
+     11.0,
+     1.0,
+     9.0,
+     16.0,
+     8.0,
+     20.0,
+     19.0,
+     17.0,
+     22.0,
+     18.0,
+     4.0
+    ],
+    "rows": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "random_integer__hierarchical__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 0.4870899470899471,
+    "h_f1_micro": 0.6914212548015365,
+    "h_f1_weighted": 0.683023505517393,
+    "h_fn": 139.0,
+    "h_fp": 102.0,
+    "h_precision_macro": 0.5097132882511408,
+    "h_precision_micro": 0.7258064516129032,
+    "h_precision_weighted": 0.7199958705797763,
+    "h_recall_macro": 0.48104398025735945,
+    "h_recall_micro": 0.6601466992665037,
+    "h_recall_weighted": 0.6601466992665037,
+    "h_tp": 270.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     0,
+     1,
+     3,
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3
+    ],
+    "data": [
+     21.0,
+     4.0,
+     15.0,
+     9.0,
+     11.0,
+     1.0,
+     9.0,
+     16.0,
+     8.0,
+     20.0,
+     19.0,
+     17.0,
+     22.0,
+     18.0,
+     4.0
+    ],
+    "rows": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "random_integer__hierarchical__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 0.11263736263736265,
+    "f1_micro": 0.13043478260869565,
+    "f1_weighted": 0.1567128523650263,
+    "fn": 20.0,
+    "fp": 20.0,
+    "precision_macro": 0.14166666666666666,
+    "precision_micro": 0.13043478260869565,
+    "precision_weighted": 0.1971014492753623,
+    "recall_macro": 0.09375,
+    "recall_micro": 0.13043478260869565,
+    "recall_weighted": 0.13043478260869565,
+    "tp": 3.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3
+    ],
+    "data": [
+     1.9583544080553958,
+     0.8949083020667078,
+     2.900886600487172,
+     2.759550481611835,
+     1.907612412433954,
+     2.25819629123726,
+     1.5454610889670553,
+     2.47768577512671,
+     1.3451416362003097,
+     1.0164373599412855,
+     0.8336976465004772,
+     0.6789991705302103,
+     1.577450530035745,
+     1.2927361820532943,
+     1.9895418614177862,
+     0.038521447100419715
+    ],
+    "rows": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "random_fractional__flat__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "f1_macro": 0.6126373626373627,
+    "f1_micro": 0.13043478260869565,
+    "f1_weighted": 0.46106067845198284,
+    "fn": 20.0,
+    "fp": 20.0,
+    "precision_macro": 0.14166666666666666,
+    "precision_micro": 0.13043478260869565,
+    "precision_weighted": 0.1971014492753623,
+    "recall_macro": 0.09375,
+    "recall_micro": 0.13043478260869565,
+    "recall_weighted": 0.13043478260869565,
+    "tp": 3.0
+   },
+   "hierarchical": false,
+   "matrix": {
+    "cols": [
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3
+    ],
+    "data": [
+     1.9583544080553958,
+     0.8949083020667078,
+     2.900886600487172,
+     2.759550481611835,
+     1.907612412433954,
+     2.25819629123726,
+     1.5454610889670553,
+     2.47768577512671,
+     1.3451416362003097,
+     1.0164373599412855,
+     0.8336976465004772,
+     0.6789991705302103,
+     1.577450530035745,
+     1.2927361820532943,
+     1.9895418614177862,
+     0.038521447100419715
+    ],
+    "rows": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "random_fractional__flat__zd_1.0",
+   "zero_division": "1.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 0.41496829943217245,
+    "h_f1_micro": 0.6426308013352632,
+    "h_f1_weighted": 0.6558238395854329,
+    "h_fn": 16.0,
+    "h_fp": 18.0,
+    "h_precision_macro": 0.421907801293748,
+    "h_precision_micro": 0.6247966517598926,
+    "h_precision_weighted": 0.6600017109895233,
+    "h_recall_macro": 0.4218111920683821,
+    "h_recall_micro": 0.6615129790505336,
+    "h_recall_weighted": 0.6615129790505336,
+    "h_tp": 31.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3
+    ],
+    "data": [
+     1.9583544080553958,
+     0.8949083020667078,
+     2.900886600487172,
+     2.759550481611835,
+     1.907612412433954,
+     2.25819629123726,
+     1.5454610889670553,
+     2.47768577512671,
+     1.3451416362003097,
+     1.0164373599412855,
+     0.8336976465004772,
+     0.6789991705302103,
+     1.577450530035745,
+     1.2927361820532943,
+     1.9895418614177862,
+     0.038521447100419715
+    ],
+    "rows": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "random_fractional__hierarchical__zd_0.0",
+   "zero_division": "0.0"
+  },
+  {
+   "expected": {
+    "h_f1_macro": 0.41496829943217245,
+    "h_f1_micro": 0.6426308013352632,
+    "h_f1_weighted": 0.6558238395854329,
+    "h_fn": 16.0,
+    "h_fp": 18.0,
+    "h_precision_macro": 0.421907801293748,
+    "h_precision_micro": 0.6247966517598926,
+    "h_precision_weighted": 0.6600017109895233,
+    "h_recall_macro": 0.4218111920683821,
+    "h_recall_micro": 0.6615129790505336,
+    "h_recall_weighted": 0.6615129790505336,
+    "h_tp": 31.0
+   },
+   "hierarchical": true,
+   "matrix": {
+    "cols": [
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3,
+     0,
+     1,
+     2,
+     3
+    ],
+    "data": [
+     1.9583544080553958,
+     0.8949083020667078,
+     2.900886600487172,
+     2.759550481611835,
+     1.907612412433954,
+     2.25819629123726,
+     1.5454610889670553,
+     2.47768577512671,
+     1.3451416362003097,
+     1.0164373599412855,
+     0.8336976465004772,
+     0.6789991705302103,
+     1.577450530035745,
+     1.2927361820532943,
+     1.9895418614177862,
+     0.038521447100419715
+    ],
+    "rows": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3
+    ],
+    "shape": [
+     4,
+     4
+    ]
+   },
+   "name": "random_fractional__hierarchical__zd_1.0",
+   "zero_division": "1.0"
+  }
+ ],
+ "generated_from": {
+  "generator": "tests/fixtures/generate_metric_golden.py",
+  "git_sha": "b39146216f28f813f1fc7e844cc5cebb26e67ee4"
+ }
+}

@@ -99,6 +99,33 @@ After the command completes, ``benchmark_results/`` contains::
     hierarchical_f_measure_per_sample.csv
     hierarchical_f_measure_by_<group_by>.csv
 
+Paired donor bootstrap
+++++++++++++++++++++++
+
+Add ``--group-by-list model_name,dataset_id,donor_id --bootstrap`` to ``all``.
+Alternatively, extract ``confusion_matrices.tar`` into the workspace and run::
+
+    cellarium-cas-benchmark bootstrap --output-dir ./benchmark_results \
+        --ontology-resource ./ontology_resource.json
+
+Use ``--bootstrap-group-by`` to select an existing comma-separated grouping and
+``--bootstrap-resample-by`` to identify independent units (default ``dataset_id,donor_id``).
+Remaining columns except ``model_name`` define separate reporting strata.
+All models in a stratum must cover the same units, test files and evaluated cells.
+Keep raw missing-prediction files available when coverage is incomplete.
+
+* ``bootstrap_samples.csv`` lists nonzero unit multiplicities shared across models.
+* ``bootstrap_metrics.csv`` contains pooled scores per draw. Row ID zero is the
+  original estimate, excluded from inference. Hierarchical scores use top-1 only.
+* ``bootstrap_confidence_intervals.csv`` reports individual percentile intervals.
+* ``bootstrap_pairwise_comparisons.csv`` reports model A minus B, paired percentile
+  intervals and simultaneous centered max-|t| intervals across all pairs within
+  each metric and stratum. One unit yields no uncertainty bounds.
+
+Defaults: ``--bootstrap-n-resamples 10000``, ``--bootstrap-seed 42``,
+``--bootstrap-confidence-level 0.95``. Dataset IDs distinguish donors, not strata;
+use harmonized IDs instead when the same person appears in multiple datasets.
+
 Running steps individually
 +++++++++++++++++++++++++++
 

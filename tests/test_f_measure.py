@@ -29,6 +29,13 @@ def test_f_measure_perfect_predictions():
     np.testing.assert_allclose(m["f1_macro"], 1.0)
 
 
+def test_absent_labels_do_not_change_weighted_scores_with_nan_fallback():
+    cm = scipy.sparse.diags(diagonals=[1, 0], format="csr")
+    scores = compute_f_measure_from_cm(cm=cm, zero_division=np.nan)
+    for metric in ("precision", "recall", "f1"):
+        assert scores[f"{metric}_weighted"] == 1.0
+
+
 def test_f_measure_all_wrong():
     y_true = ["CL:0000002", "CL:0000002"]
     y_pred = ["CL:0000003", "CL:0000003"]

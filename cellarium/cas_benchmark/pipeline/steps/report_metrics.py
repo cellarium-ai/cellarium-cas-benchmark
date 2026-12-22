@@ -13,8 +13,8 @@ import scipy.sparse
 from cellarium.cas.logging import logger
 
 from cellarium.cas_benchmark import io
-from cellarium.cas_benchmark.metrics.f_measure import compute_f_measure_from_cm
-from cellarium.cas_benchmark.metrics.hierarchical_f_measure import (
+from cellarium.cas_benchmark.metrics.f_measure import (
+    compute_f_measure_from_cm,
     compute_hierarchical_f_measure_from_cm,
 )
 

@@ -16,6 +16,7 @@ from cellarium.cas.logging import logger
 
 from cellarium.cas_benchmark import io
 from cellarium.cas_benchmark.pipeline.steps.aggregate_cms import run_aggregate_step
+from cellarium.cas_benchmark.pipeline.steps.bootstrap import DEFAULT_UNIT, run_bootstrap_step, validate_bootstrap
 from cellarium.cas_benchmark.pipeline.steps.build_cms import run_confusion_matrix_step
 from cellarium.cas_benchmark.pipeline.steps.report_metrics import (
     run_f_measure_step,
@@ -130,6 +131,12 @@ def run_all_steps(
     group_by_list: t.Sequence[t.Sequence[str]] = (("model_name",),),
     f_measure_top_k: int = 1,
     max_workers: int | None = None,
+    *,
+    bootstrap_group_by: t.Sequence[str] | None = None,
+    bootstrap_resample_by: t.Sequence[str] = DEFAULT_UNIT,
+    bootstrap_n_resamples: int = 10_000,
+    bootstrap_confidence_level: float = 0.95,
+    bootstrap_seed: int = 42,
 ) -> None:
     """
     Run the full benchmark pipeline: confusion-matrix -> (aggregate -> F-measure -> hierarchical) per grouping.
@@ -147,6 +154,11 @@ def run_all_steps(
     :param f_measure_top_k: Maximum k for flat F-measure.
     :param max_workers: Worker process count for the confusion-matrix build. ``None`` oversubscribes CPU cores for
         I/O-bound builds.
+    :param bootstrap_group_by: Existing aggregation to bootstrap, or None to disable.
+    :param bootstrap_resample_by: Columns identifying independent units.
+    :param bootstrap_n_resamples: Shared draw count per reporting stratum.
+    :param bootstrap_confidence_level: Coverage for percentile and simultaneous intervals.
+    :param bootstrap_seed: Random seed for shared draws.
 
     :raises FileNotFoundError: If prerequisite artifacts or the ontology resource are missing.
     :raises ValueError: If the manifest or grouping columns are invalid.
@@ -154,6 +166,17 @@ def run_all_steps(
     """
     manifest = io.load_manifest(manifest_path)
     group_by_list = [io.validate_group_by(manifest, group_by) for group_by in group_by_list]
+    if bootstrap_group_by is not None:
+        options = dict(
+            group_by=tuple(bootstrap_group_by),
+            resample_by=tuple(bootstrap_resample_by),
+            n_resamples=bootstrap_n_resamples,
+            confidence_level=bootstrap_confidence_level,
+            seed=bootstrap_seed,
+        )
+        validate_bootstrap(**options)
+        if tuple(bootstrap_group_by) not in group_by_list:
+            raise ValueError("Include the bootstrap grouping in group_by_list")
 
     with TemporaryDirectory(prefix="cas-benchmark-") as temp_dir:
         workspace = Path(temp_dir)
@@ -182,6 +205,8 @@ def run_all_steps(
                 ontology_resource_path=ontology_resource_path,
                 group_by=group_by,
             )
+        if bootstrap_group_by is not None:
+            run_bootstrap_step(output_dir=workspace, ontology_resource_path=ontology_resource_path, **options)
 
         destination = Path(output_dir).resolve()
         destination.mkdir(parents=True, exist_ok=True)

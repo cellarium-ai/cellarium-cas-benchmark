@@ -19,6 +19,7 @@ from cellarium.cas_benchmark.pipeline.manager import (
     run_report_metrics,
 )
 from cellarium.cas_benchmark.pipeline.steps.aggregate_cms import run_aggregate_step
+from cellarium.cas_benchmark.pipeline.steps.bootstrap import run_bootstrap_step
 from cellarium.cas_benchmark.pipeline.steps.build_cms import run_confusion_matrix_step
 from cellarium.cas_benchmark.pipeline.steps.report_metrics import (
     run_f_measure_step,
@@ -32,6 +33,7 @@ __all__ = [
     "run_report_metrics",
     "run_confusion_matrix_step",
     "run_aggregate_step",
+    "run_bootstrap_step",
     "run_f_measure_step",
     "run_hierarchical_f_measure_step",
 ]

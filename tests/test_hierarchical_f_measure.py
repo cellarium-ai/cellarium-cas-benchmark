@@ -14,7 +14,7 @@ import numpy as np
 import scipy.sparse
 
 from cellarium.cas_benchmark.metrics.confusion_matrix import build_confusion_matrix
-from cellarium.cas_benchmark.metrics.hierarchical_f_measure import compute_hierarchical_f_measure_from_cm
+from cellarium.cas_benchmark.metrics.f_measure import compute_hierarchical_f_measure_from_cm
 from tests._fixtures import LABEL_PATHS, LABELS, ONTOLOGY_CACHE
 
 # ---------------------------------------------------------------------------
@@ -43,6 +43,14 @@ def _make_base_cm():
         ["CL:0000002", "CL:0000002", "CL:0000002"],
         LABELS,
     )
+
+
+def test_fractional_weights_preserve_hierarchical_scores():
+    scores = compute_hierarchical_f_measure_from_cm(
+        cm=_make_base_cm() * 0.5, label_order=LABELS, ontology_cache=ONTOLOGY_CACHE
+    )
+    np.testing.assert_allclose(actual=scores["h_f1_micro"], desired=5 / 6)
+    np.testing.assert_allclose(actual=scores["h_f1_macro"], desired=3 / 5)
 
 
 def test_h_tp():
