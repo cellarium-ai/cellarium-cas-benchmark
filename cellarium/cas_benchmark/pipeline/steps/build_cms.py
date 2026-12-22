@@ -104,11 +104,17 @@ def run_confusion_matrix_step(
                 for record in records
             ]
             for future in tqdm(
-                as_completed(futures), total=len(futures), desc="Building confusion matrices", unit="sample", disable=None
+                as_completed(futures),
+                total=len(futures),
+                desc="Building confusion matrices",
+                unit="sample",
+                disable=None,
             ):
                 future.result()
 
-    logger.info("Confusion matrices ready for %d samples (top-k=%d) in %s", len(records), f_measure_top_k, output_dir_path)
+    logger.info(
+        "Confusion matrices ready for %d samples (top-k=%d) in %s", len(records), f_measure_top_k, output_dir_path
+    )
 
 
 def _resolve_worker_count(*, max_workers: int | None, n_samples: int) -> int:
