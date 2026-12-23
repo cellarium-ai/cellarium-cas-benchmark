@@ -131,8 +131,11 @@ def test_shared_donor_draws(tmp_path):
     a = scores[scores.model_name == "a"].set_index("bootstrap_id")
     np.testing.assert_allclose(a.f1_micro_k1.iloc[1:], (2 * draws.x + 3 * draws.y) / (6 * draws.x + 3 * draws.y))
     np.testing.assert_allclose(scores.f1_micro_k2, 1)
+    assert (scores.coverage == 1).all()
+    assert scores.groupby("bootstrap_id").n_cells_total.nunique().eq(1).all()
     ci = pd.read_csv(out / "bootstrap_confidence_intervals.csv")
     np.testing.assert_allclose(ci.query("model_name == 'a' and metric == 'f1_micro_k1'").estimate, 5 / 9)
+    np.testing.assert_allclose(ci.query("model_name == 'a' and metric == 'coverage'").estimate, 1.0)
     pairs = pd.read_csv(out / "bootstrap_pairwise_comparisons.csv").set_index("metric")
     np.testing.assert_allclose(pairs.loc["f1_micro_k1", "difference"], 2 / 9)
     assert pairs.loc["f1_micro_k2", "simultaneous_ci_upper"] == 0
@@ -145,3 +148,57 @@ def test_shared_donor_draws(tmp_path):
     shutil.rmtree(out / "cm_aggregate_k1/model_name__dataset_id__donor_id/b__x__donor_1")
     result = runner.invoke(benchmark_group, ["bootstrap", *options])
     assert "Mismatched resampling units" in result.output
+
+
+def test_bootstrap_accepts_models_with_different_coverage(tmp_path):
+    parent, out, ontology, manifest = _write_benchmark_fixture(tmp_path)
+    rows = []
+    for model in ("a", "b"):
+        directory = parent / f"{model}0"
+        shutil.copytree(src=parent / "run_model_a_sample_1", dst=directory)
+        if model == "b":
+            file = directory / "inferred_labels.csv"
+            predictions = pd.read_csv(file, index_col=0)
+            predictions.iloc[0, 0] = np.nan
+            predictions.to_csv(file)
+        rows.append(
+            _manifest_row(
+                annotate_dir=directory,
+                test_file_path=tmp_path / "sample.h5ad",
+                sample_id=f"{model}0",
+                model_name=model,
+                dataset_id="x",
+            )
+        )
+    pd.DataFrame(rows).to_csv(manifest, index=False)
+    result = CliRunner().invoke(
+        benchmark_group,
+        [
+            "all",
+            "--output-dir",
+            str(out),
+            "--ontology-resource",
+            str(ontology),
+            "--manifest",
+            str(manifest),
+            "--gt-label",
+            "truth",
+            "--inferred-label",
+            "cas_cell_type_name_1",
+            "--group-by-list",
+            "model_name,dataset_id,donor_id",
+            "--bootstrap",
+            "--f-measure-top-k",
+            "2",
+            "--max-workers",
+            "1",
+            "--bootstrap-n-resamples",
+            "11",
+        ],
+    )
+    assert result.exit_code == 0, (result.output, result.exception)
+    scores = pd.read_csv(out / "bootstrap_metrics.csv")
+    observed = scores[scores.bootstrap_id == 0].set_index("model_name")
+    assert observed.loc["a", "coverage"] == 1.0
+    np.testing.assert_allclose(observed.loc["b", "coverage"], 2 / 3)
+    assert observed.loc["a", "n_cells_total"] == observed.loc["b", "n_cells_total"]

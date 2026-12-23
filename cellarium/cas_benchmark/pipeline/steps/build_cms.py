@@ -15,7 +15,7 @@ from cellarium.cas.logging import logger
 from tqdm import tqdm
 
 from cellarium.cas_benchmark import io
-from cellarium.cas_benchmark.metrics.confusion_matrix import build_confusion_matrix
+from cellarium.cas_benchmark.metrics.confusion_matrix import UNASSIGNED_LABEL, build_confusion_matrix
 from cellarium.cas_benchmark.metrics.top_k import (
     build_f_measure_predictions,
     effective_inferred_labels,
@@ -61,7 +61,7 @@ def run_confusion_matrix_step(
 
     output_dir_path = Path(output_dir).resolve()
     ontology_cache = io.load_ontology_cache_from_resource(Path(ontology_resource_path).resolve())
-    label_order = list(ontology_cache.cl_names)
+    label_order = [*ontology_cache.cl_names, UNASSIGNED_LABEL]
 
     k_cm_dirs: dict[int, Path] = {}
     for k in range(1, f_measure_top_k + 1):
@@ -179,7 +179,7 @@ def _process_manifest_record(
         gt_label=gt_label,
         inferred_label=inferred_label,
         label_order=label_order,
-        n_cells_total=len(y_true) + len(missing),
+        n_cells_total=len(y_true),
         n_cells_missing=len(missing),
     )
     _build_sample_matrices(
@@ -280,8 +280,9 @@ def _build_sample_matrices(
         if k == 1 and not missing.empty:
             missing.to_csv(sample_cm_dir / io.MISSING_PREDICTIONS_FILENAME, index=False)
             logger.warning(
-                "%d of %d cells have no prediction and were excluded -> %s",
+                "%d of %d cells have no prediction and were scored as %s -> %s",
                 len(missing),
                 meta_base["n_cells_total"],
+                UNASSIGNED_LABEL,
                 sample_cm_dir / io.MISSING_PREDICTIONS_FILENAME,
             )

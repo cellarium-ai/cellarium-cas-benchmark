@@ -13,6 +13,22 @@ def generate_bootstrap_samples(*, n_groups: int, n_resamples: int, seed: int) ->
     return rng.multinomial(n=n_groups, pvals=np.full(shape=n_groups, fill_value=1 / n_groups), size=n_resamples)
 
 
+def compute_coverage_bootstrap(
+    *, samples: np.ndarray, totals: np.ndarray, missings: np.ndarray
+) -> dict[str, np.ndarray]:
+    """Pool per-group cell totals with the shared draws, with the observed values at index zero."""
+    weights = samples.astype(np.float64)
+    pooled_total = weights @ totals
+    pooled_missing = weights @ missings
+    total = np.concatenate(([totals.sum()], pooled_total)).round().astype(np.int64)
+    missing = np.concatenate(([missings.sum()], pooled_missing)).round().astype(np.int64)
+    return {
+        "n_cells_total": total,
+        "n_cells_missing": missing,
+        "coverage": 1 - missing / total,
+    }
+
+
 def compute_bootstrap_metrics(*, samples: np.ndarray, counts: np.ndarray, hierarchical: bool) -> dict[str, np.ndarray]:
     """Score aligned (group, TP/FP/FN, label) counts, with the observed score at index zero."""
     if counts.ndim != 3 or counts.shape[:2] != (samples.shape[1], 3):

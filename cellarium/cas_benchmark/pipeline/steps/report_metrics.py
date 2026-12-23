@@ -45,7 +45,6 @@ def _sample_metric_rows(
     k_cm_dirs: dict[int, Path],
     metric_fn: MetricFunction,
     suffix_fn: SuffixFunction,
-    include_coverage: bool,
 ) -> list[dict[str, t.Any]]:
     """Build metric rows for every manifest sample."""
     if 1 not in k_cm_dirs:
@@ -56,8 +55,7 @@ def _sample_metric_rows(
         sample_name = io.safe_dirname(str(record["sample_id"]))
         _, meta_k1 = io.load_confusion_matrix(k_cm_dirs[1] / sample_name)
         row = _identity_row(record, manifest)
-        if include_coverage:
-            row.update(_coverage(meta_k1))
+        row.update(_coverage(meta_k1))
         for k, cm_dir in sorted(k_cm_dirs.items()):
             cm, _ = io.load_confusion_matrix(cm_dir / sample_name)
             metrics = metric_fn(cm, meta_k1)
@@ -78,7 +76,6 @@ def _group_metric_rows(
     aggregate_roots: dict[int, Path],
     metric_fn: MetricFunction,
     suffix_fn: SuffixFunction,
-    include_coverage: bool,
 ) -> list[dict[str, t.Any]]:
     """Build metric rows for every manifest group."""
     if 1 not in aggregate_roots:
@@ -90,8 +87,7 @@ def _group_metric_rows(
         _, meta_k1 = io.load_confusion_matrix(aggregate_roots[1] / group_name)
         row = {column: io.plain_value(value) for column, value in zip(group_by, group_key)}
         row["n_samples"] = meta_k1.get("n_samples_aggregated")
-        if include_coverage:
-            row.update(_coverage(meta_k1))
+        row.update(_coverage(meta_k1))
         for k, root in sorted(aggregate_roots.items()):
             cm, _ = io.load_confusion_matrix(root / group_name)
             metrics = metric_fn(cm, meta_k1)
@@ -139,7 +135,6 @@ def run_f_measure_step(
             k_cm_dirs=k_raw_dirs,
             metric_fn=metric_fn,
             suffix_fn=suffix_fn,
-            include_coverage=True,
         )
         per_sample_path = output_dir_path / "f_measure_per_sample.csv"
         pd.DataFrame(per_sample_rows).to_csv(per_sample_path, index=False)
@@ -160,7 +155,6 @@ def run_f_measure_step(
         aggregate_roots=aggregate_roots,
         metric_fn=metric_fn,
         suffix_fn=suffix_fn,
-        include_coverage=True,
     )
     per_group_path = output_dir_path / f"f_measure_by_{group_by_name}.csv"
     pd.DataFrame(per_group_rows).to_csv(per_group_path, index=False)
@@ -208,7 +202,6 @@ def run_hierarchical_f_measure_step(
             k_cm_dirs={1: cm_raw_k1},
             metric_fn=metric_fn,
             suffix_fn=lambda _k: "",
-            include_coverage=False,
         )
         per_sample_path = output_dir_path / "hierarchical_f_measure_per_sample.csv"
         pd.DataFrame(per_sample_rows).to_csv(per_sample_path, index=False)
@@ -228,7 +221,6 @@ def run_hierarchical_f_measure_step(
         aggregate_roots={1: aggregate_k1_root},
         metric_fn=metric_fn,
         suffix_fn=lambda _k: "",
-        include_coverage=False,
     )
     per_group_path = output_dir_path / f"hierarchical_f_measure_by_{group_by_name}.csv"
     pd.DataFrame(per_group_rows).to_csv(per_group_path, index=False)

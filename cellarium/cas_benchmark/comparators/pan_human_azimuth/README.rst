@@ -118,7 +118,8 @@ Unassigned cells
 Model ``v1`` can label poor-quality profiles (for example low-UMI or ambient-RNA
 cells) ``Unassigned``. ``run.py`` writes these labels as returned and does not fail the dataset;
 ``n_unassigned`` in the stats JSON counts cells with ``Unassigned`` at any level. The conversion
-helper treats such a cell as having no prediction (see below), and the benchmark excludes it.
+helper treats such a cell as having no prediction (see below), and the benchmark scores it as
+``__unassigned__``.
 
 Python use
 ----------
@@ -186,6 +187,6 @@ comparators (the vendor table's own label strings are not used). It also writes 
 ``ontology_resource.json``. It rejects missing barcodes, labels absent from the vendor table, and
 CL ids absent from the ontology resource. A cell that is ``Unassigned`` at any level gets empty
 ``cas_cell_type_label_k``, ``cas_cell_type_name_k`` and ``cas_cell_type_score_k`` at every rank, and
-an empty ontology response entry. ``cellarium-cas-benchmark`` leaves such cells out and lists them in
-``missing_predictions.csv``. Benchmark with ``--inferred-label cas_cell_type_name_1`` and
-``--f-measure-top-k 3``.
+an empty ontology response entry. ``cellarium-cas-benchmark`` scores such cells as ``__unassigned__``
+(a false negative) and lists them in ``missing_predictions.csv``. Benchmark with
+``--inferred-label cas_cell_type_name_1`` and ``--f-measure-top-k 3``.

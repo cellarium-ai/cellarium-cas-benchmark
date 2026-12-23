@@ -142,6 +142,7 @@ def test_top_k_flat_f_measure_does_not_change_hierarchical(tmp_path):
     hierarchical = pd.read_csv(benchmark_dir / "hierarchical_f_measure_per_sample.csv").iloc[0]
     assert hierarchical["h_fp"] > 0
     assert hierarchical["h_fn"] > 0
+    assert hierarchical["coverage"] == 1.0
 
 
 def test_ranked_inferred_label_columns_requires_top_one_suffix():
@@ -193,7 +194,7 @@ def test_top_k_option_is_only_on_matrix_build_commands():
     assert "--f-measure-top-k" not in hierarchical_help.output
 
 
-def test_cells_without_prediction_are_excluded_and_reported(tmp_path):
+def test_cells_without_prediction_are_scored_unassigned(tmp_path):
     annotate_parent, benchmark_dir, ontology_resource_path, manifest_path = _write_benchmark_fixture(tmp_path)
     labels_path = annotate_parent / "run_model_a_sample_1" / "inferred_labels.csv"
     labels = pd.read_csv(labels_path, index_col=0)
@@ -201,14 +202,20 @@ def test_cells_without_prediction_are_excluded_and_reported(tmp_path):
     labels.to_csv(labels_path)
 
     _run_pipeline(manifest_path, benchmark_dir, ontology_resource_path)
+    run_hierarchical_f_measure_step(
+        manifest=load_manifest(manifest_path),
+        output_dir=benchmark_dir,
+        ontology_resource_path=ontology_resource_path,
+    )
 
     missing = pd.read_csv(benchmark_dir / "cm_raw_k1" / "run_model_a_sample_1" / "missing_predictions.csv")
     assert missing.to_dict("records") == [{"cell_id": "cell_2", "gt_label": "CL:0000003"}]
-    per_sample = pd.read_csv(benchmark_dir / "f_measure_per_sample.csv")
-    assert per_sample[["n_cells_total", "n_cells_missing"]].iloc[0].tolist() == [3, 1]
-    assert per_sample["coverage"].iloc[0] == pytest.approx(2 / 3)
-    per_group = pd.read_csv(benchmark_dir / "f_measure_by_model_name.csv")
-    assert per_group[["n_cells_total", "n_cells_missing"]].iloc[0].tolist() == [3, 1]
+    per_sample = pd.read_csv(benchmark_dir / "f_measure_per_sample.csv").iloc[0]
+    assert per_sample[["n_cells_total", "n_cells_missing"]].tolist() == [3, 1]
+    assert per_sample["coverage"] == pytest.approx(2 / 3)
+    assert per_sample[["tp_k1", "fp_k1", "fn_k1"]].tolist() == [1, 2, 2]
+    hierarchical = pd.read_csv(benchmark_dir / "hierarchical_f_measure_per_sample.csv").iloc[0]
+    assert hierarchical[["h_tp", "h_fp", "h_fn"]].tolist() == [3, 1, 4]
 
 
 def test_no_missing_predictions_file_when_every_cell_is_predicted(tmp_path):

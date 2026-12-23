@@ -14,6 +14,8 @@ import scipy.sparse
 
 CM_MATRIX_FILENAME = "confusion_matrix.npz"
 CM_META_FILENAME = "confusion_matrix_meta.json"
+# Predicted-only label appended to the ontology universe for cells without a prediction.
+UNASSIGNED_LABEL = "__unassigned__"
 
 
 def build_confusion_matrix(

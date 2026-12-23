@@ -111,12 +111,15 @@ Alternatively, extract ``confusion_matrices.tar`` into the workspace and run::
 Use ``--bootstrap-group-by`` to select an existing comma-separated grouping and
 ``--bootstrap-resample-by`` to identify independent units (default ``dataset_id,donor_id``).
 Remaining columns except ``model_name`` define separate reporting strata.
-All models in a stratum must cover the same units, test files and evaluated cells.
-Keep raw missing-prediction files available when coverage is incomplete.
+All models in a stratum must cover the same units and test files. Cells without a prediction are
+scored as ``__unassigned__``, so every model evaluates every cell and coverage only describes how
+often a model abstained.
 
 * ``bootstrap_samples.csv`` lists nonzero unit multiplicities shared across models.
 * ``bootstrap_metrics.csv`` contains pooled scores per draw. Row ID zero is the
   original estimate, excluded from inference. Hierarchical scores use top-1 only.
+  ``n_cells_total``, ``n_cells_missing`` and ``coverage`` are pooled with the same
+  draws, so models that drop cells exhibit lower coverage and are comparable on it.
 * ``bootstrap_confidence_intervals.csv`` reports individual percentile intervals.
 * ``bootstrap_pairwise_comparisons.csv`` reports model A minus B, paired percentile
   intervals and simultaneous centered max-|t| intervals across all pairs within
@@ -184,8 +187,9 @@ the manifest's non-path columns; grouped rows carry the selected grouping column
    * - ``n_samples``
      - Number of manifest samples aggregated into a group (grouped rows only).
    * - ``n_cells_total`` / ``n_cells_missing`` / ``coverage``
-     - Cells in the sample, cells excluded because ``--inferred-label`` was empty, and the share
-       still scored. Empty for confusion matrices built before these were tracked.
+     - Cells in the sample or group, cells whose ``--inferred-label`` was empty and were scored as
+       ``__unassigned__``, and the share that got a real prediction. Present in per-sample, grouped,
+       hierarchical and bootstrap reports.
    * - ``tp_k{n}``
      - Global true positives (trace of the confusion matrix) for top-k hit predictions.
    * - ``fp_k{n}``
@@ -218,6 +222,8 @@ the manifest's non-path columns; grouped rows carry the selected grouping column
 
    * - Column
      - Description
+   * - ``n_cells_total`` / ``n_cells_missing`` / ``coverage``
+     - Same coverage columns as the standard reports.
    * - ``h_tp``
      - Global hierarchical true positives.
    * - ``h_fp``

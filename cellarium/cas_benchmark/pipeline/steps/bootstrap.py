@@ -12,6 +12,7 @@ import pandas as pd
 
 from cellarium.cas_benchmark import io
 from cellarium.cas_benchmark.metrics import bootstrap
+from cellarium.cas_benchmark.metrics.confusion_matrix import UNASSIGNED_LABEL
 from cellarium.cas_benchmark.metrics.counts.flat import flat_counts
 from cellarium.cas_benchmark.metrics.counts.hierarchical import hierarchical_counts
 
@@ -33,25 +34,20 @@ def validate_bootstrap(*, group_by, resample_by, n_resamples, confidence_level, 
         raise ValueError("Require at least two resamples, 0 < confidence_level < 1 and nonnegative seed")
 
 
-def _cohort(*, workspace, metadata):
+def _cohort(*, metadata):
     paths = metadata["source_test_file_paths"]
     if len(set(paths)) != len(paths):
         raise ValueError("Duplicate evaluation sample within group")
-    missing = {}
-    if metadata["n_cells_missing"]:
-        for path, sample in zip(paths, metadata["source_sample_ids"], strict=True):
-            file = io.cm_raw_k_dir(workspace, 1) / io.safe_dirname(sample) / io.MISSING_PREDICTIONS_FILENAME
-            if file.exists():
-                ids = pd.read_csv(file, dtype=str, keep_default_na=False)["cell_id"]
-                missing[path] = sorted(ids)
-        if sum(map(len, missing.values())) != metadata["n_cells_missing"]:
-            raise ValueError("Cannot verify paired cohort without raw missing_predictions.csv files")
-    return sorted(paths), metadata["n_cells_total"], missing
+    return sorted(paths), metadata["n_cells_total"]
 
 
 def _score_model(*, roots, directories, samples, cache):
-    scores = {}
-    labels = list(cache.cl_names)
+    scores = bootstrap.compute_coverage_bootstrap(
+        samples=samples,
+        totals=np.array([metadata["n_cells_total"] for _, metadata in directories], dtype=np.float64),
+        missings=np.array([metadata["n_cells_missing"] for _, metadata in directories], dtype=np.float64),
+    )
+    labels = [*cache.cl_names, UNASSIGNED_LABEL]
     for k, root in roots.items():
         flat = np.empty(shape=(len(directories), 3, len(labels)), dtype=np.float64)
         nodes = []
@@ -135,7 +131,7 @@ def run_bootstrap_step(
                 raise ValueError(f"Mismatched resampling units in {dimensions}")
             if len(names) > 1:
                 for unit in units:
-                    cohorts = [_cohort(workspace=workspace, metadata=model[unit][1]) for model in models.values()]
+                    cohorts = [_cohort(metadata=model[unit][1]) for model in models.values()]
                     if any(cohort != cohorts[0] for cohort in cohorts[1:]):
                         raise ValueError(f"Mismatched evaluation cohorts for {unit}")
             samples = bootstrap.generate_bootstrap_samples(n_groups=len(units), n_resamples=n_resamples, seed=seed)

@@ -14,6 +14,8 @@ import pandas as pd
 from cellarium.cas.cli._io import INFERRED_LABELS_FILENAME
 from cellarium.cas.postprocessing.cell_ontology.cell_ontology_cache import CellOntologyCache
 
+from cellarium.cas_benchmark.metrics.confusion_matrix import UNASSIGNED_LABEL
+
 BENCHMARK_REQUIRED_FILES = (INFERRED_LABELS_FILENAME,)
 
 __all__ = [
@@ -32,8 +34,8 @@ def load_sample_data(
     """
     Load ground-truth labels, top-1 predictions, inferred labels, and missing predictions.
 
-    Cells whose *inferred_label* is empty (NaN) have no prediction. They are removed from the returned ground truth,
-    predictions, and ``labels_df``, and returned as a ``cell_id``/``gt_label`` DataFrame.
+    Cells whose *inferred_label* is empty (NaN) have no prediction. They keep their ground-truth label, get
+    ``UNASSIGNED_LABEL`` as prediction, and are listed in the returned ``cell_id``/``gt_label`` DataFrame.
 
     :param annotate_dir: Annotate output directory containing ``inferred_labels.csv``.
     :param test_file_path: Labelled ``.h5ad`` holding the ground-truth labels.
@@ -74,9 +76,10 @@ def load_sample_data(
             "gt_label": [label for label, absent in zip(y_true, no_prediction) if absent],
         }
     )
-    y_true = [label for label, absent in zip(y_true, no_prediction) if not absent]
-    labels_df = labels_df.loc[~no_prediction]
-    y_pred = labels_df[inferred_label].astype(str).tolist()
+    y_pred = [
+        UNASSIGNED_LABEL if absent else str(label)
+        for label, absent in zip(labels_df[inferred_label], no_prediction, strict=True)
+    ]
 
     return y_true, y_pred, labels_df, missing
 

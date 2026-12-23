@@ -3,6 +3,8 @@
 import scipy.sparse
 from cellarium.cas.postprocessing.cell_ontology.cell_ontology_cache import CellOntologyCache
 
+from cellarium.cas_benchmark.metrics.confusion_matrix import UNASSIGNED_LABEL
+
 __all__ = ["hierarchical_counts"]
 
 
@@ -28,7 +30,11 @@ def hierarchical_counts(
             continue
         weight = float(count)
         truth = ontology_cache.get_ancestors(label_order[row], remove_root=True)
-        prediction = ontology_cache.get_ancestors(label_order[col], remove_root=True)
+        prediction = (
+            set()
+            if label_order[col] == UNASSIGNED_LABEL
+            else ontology_cache.get_ancestors(label_order[col], remove_root=True)
+        )
         for node in truth | prediction:
             if node not in counts:
                 counts[node] = [0.0, 0.0, 0.0]
